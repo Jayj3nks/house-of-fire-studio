@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>House of Fire Studio</title></head>
+<body data-phase="starting">
+  <div class="ambient-light" aria-hidden="true"></div>
+  <main aria-busy="true">
+    <div class="brand-stage" aria-hidden="true">
+      <span class="frame-corner top-left"></span><span class="frame-corner top-right"></span>
+      <span class="frame-corner bottom-left"></span><span class="frame-corner bottom-right"></span>
+      <div class="brand-halo"></div>
+      <svg class="clapper" viewBox="0 0 192 192" fill="none">
+        <defs>
+          <linearGradient id="gold" x1="40" y1="40" x2="155" y2="155" gradientUnits="userSpaceOnUse"><stop stop-color="#ffe082"/><stop offset="0.55" stop-color="#f5b82e"/><stop offset="1" stop-color="#c97a10"/></linearGradient>
+          <linearGradient id="flame" x1="96" y1="156" x2="96" y2="28" gradientUnits="userSpaceOnUse"><stop stop-color="#dc2626"/><stop offset="0.55" stop-color="#ff4d1a"/><stop offset="1" stop-color="#ffd166"/></linearGradient>
+        </defs>
+        <rect class="brand-outline" x="3" y="3" width="186" height="186" rx="38" stroke="url(#gold)" stroke-width="2.5"/>
+        <circle cx="96" cy="102" r="64" fill="#120d13" stroke="#5a3423" stroke-width="2.5"/>
+        <circle cx="96" cy="102" r="52" stroke="#f5b82e" stroke-width="1.5" opacity="0.28"/>
+        <circle cx="96" cy="102" r="40" stroke="#ff4d1a" stroke-width="1.5" opacity="0.32"/>
+        <path d="M96 28 C110 51 134 65 137 96 C140 123 122 146 96 150 C70 146 52 123 55 96 C58 75 72 63 77 50 C81 60 86 65 89 66 C85 51 90 38 96 28 Z" fill="url(#flame)"/>
+        <circle cx="96" cy="112" r="17" fill="#0d090c" stroke="url(#gold)" stroke-width="3"/>
+        <path class="play-mark" d="M91 103 L106 112 L91 121 Z" fill="url(#gold)"/>
+      </svg>
+      <span class="light-sweep"></span>
+    </div>
+    <div class="brand-copy"><p class="eyebrow">VIDEO <span>·</span> IMAGE <span>·</span> VOICE <span>·</span> MUSIC</p><h1>House of Fire Studio<span class="title-dot">.</span></h1></div>
+    <div class="runtime-state">
+      <div class="loading-track" aria-hidden="true"><span></span></div>
+      <p id="status" role="status">Igniting the local AI engine…</p>
+    </div>
+    <p id="log"></p>
+    <div class="actions"><button id="retry" hidden>Try again</button><button id="install" hidden>Install AI runtime</button><button id="choose" hidden>Choose existing runtime</button><button id="import-workspace">Import existing workspace</button></div>
+    <p id="error" role="alert"></p>
+  </main>
+  <span class="opening-caption" aria-hidden="true">HIP-HOP CREATIVE STUDIO · BUILT FOR VIDEO, VOICE &amp; MUSIC</span>
+  <script type="module" src="/src/desktop/bootstrap.ts"></script>
+</body></html>

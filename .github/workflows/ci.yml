@@ -1,0 +1,164 @@
+name: CI
+
+# Fast, dependency-light checks that must pass on every push + PR.
+# The clean-repo guard is the important one for a public repo: it fails
+# the build if mature/explicit prose or locally-generated model guides
+# ever leak into tracked source (see scripts/verify_clean_repo.py).
+on:
+  push:
+    branches: [main, dev]
+  pull_request:
+    branches: [main, dev]
+  workflow_dispatch:
+
+jobs:
+  guard:
+    name: Clean-repo guard + Python checks
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Clean-repo boundary guard
+        run: python scripts/verify_clean_repo.py
+      - name: Python syntax check (our modules)
+        # compileall only compiles (never imports), so it needs no deps and
+        # skips heavy vendored model code. Covers the surface we edit.
+        # app/routers is included on purpose: a corrupted alias module there
+        # (unterminated docstring, stray tokens) once shipped to main and
+        # only surfaced as a CI failure, because nothing imported it.
+        run: python -m compileall -q app/services app/routers app/launch.py scripts
+      # Single source of truth for the CI dependency surface. The three
+      # jobs used to carry three hand-copied lists that drifted apart —
+      # the guard job never installed `gradio` (breaking collection of
+      # tests/test_yue_music_model.py) and no job installed `soundfile`
+      # (breaking `import launch` in the smoke-import job). Installing
+      # from one file makes that class of drift impossible.
+      - name: Install CI dependencies
+        run: python -m pip install -r app/requirements-ci.txt
+      - name: Install CPU PyTorch test dependency
+        run: >-
+          python -m pip install
+          "torch==2.7.1"
+          "torchvision==0.22.1"
+          "torchaudio==2.7.1"
+          --index-url https://download.pytorch.org/whl/cpu
+      - name: Python unit tests
+        # pytest is the canonical runner: the conftest.py hooks
+        # sys.path before collection, and pyproject.toml's
+        # ``addopts = -m 'not browser and not smoke'`` keeps the
+        # playwright-driven test_application_shell.py and the
+        # subprocess-heavy test_smoke_imports.py opt-out of the
+        # default gauntlet. opt in with `-m browser` / `-m smoke`
+        # when the matching dependency is available.
+        run: python -m pytest tests/ -v
+      - name: Runtime lock source integrity
+        run: python scripts/verify_runtime_locks.py
+
+  smoke-import:
+    # Pattern lifted from directo_studio v1.1.7 (lifted the smoke-import
+    # step after a string of releases shipped through 5 quality gates
+    # with broken imports). Catches the class of bugs where a module
+    # fails to import at runtime even though it compiles cleanly:
+    # missing `_` alias in shims, modules referenced in manifests that
+    # no longer exist, side effects at module top-level that need GPU
+    # weights, etc. We run the same pytest test that runs locally so
+    # there is no drift between local and CI.
+    name: Smoke-import (each entry point in fresh subprocess)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Install CI dependencies
+        # Same canonical file the guard job installs, so a smoke failure
+        # here is independent of an install failure in guard (the two jobs
+        # still run on separate runners) while the dependency surface
+        # itself can no longer drift between them.
+        run: python -m pip install -r app/requirements-ci.txt
+      - name: Install CPU PyTorch test dependency
+        run: >-
+          python -m pip install
+          "torch==2.7.1"
+          "torchvision==0.22.1"
+          "torchaudio==2.7.1"
+          --index-url https://download.pytorch.org/whl/cpu
+      - name: Run smoke-import
+        run: python -m pytest tests/test_smoke_imports.py -m smoke -v
+
+  ui-build:
+    name: UI type-check + build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Install UI deps
+        working-directory: ui
+        run: npm ci
+      - name: Type-check + build (tsc -b && vite build)
+        working-directory: ui
+        run: npm run build
+      - name: UI lint
+        working-directory: ui
+        run: npm run lint
+      - name: UI behavior contracts
+        working-directory: ui
+        run: npm run test:control && npm run test:store
+
+      - name: UI Vitest suite
+        working-directory: ui
+        run: npm test
+
+  wizard-browser:
+    name: Wizard E2E browser smoke (E0)
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: ui/package-lock.json
+      - name: Build production UI bundle
+        working-directory: ui
+        run: npm ci && npm run build
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.10"
+      - name: Ensure FFmpeg is available
+        run: |
+          if ! command -v ffmpeg >/dev/null 2>&1 || ! command -v ffprobe >/dev/null 2>&1; then
+            sudo apt-get update && sudo apt-get install -y ffmpeg
+          fi
+      - name: Install backend + Playwright dependencies
+        run: >-
+          python -m pip install
+          -r app/requirements-ci.txt
+          "playwright==1.64.1"
+      - name: Install CPU PyTorch and core model test dependencies
+        run: >-
+          python -m pip install
+          "torch==2.7.1"
+          "torchvision==0.22.1"
+          "torchaudio==2.7.1"
+          --index-url https://download.pytorch.org/whl/cpu
+      - name: Install Chromium for Playwright
+        run: python -m playwright install --with-deps chromium
+      - name: Run Wizard E2E browser smoke
+        env:
+          E0_ARTIFACTS_DIR: ${{ runner.temp }}/e0-wizard-artifacts
+        run: python -m pytest tests/test_wizard_e2e_browser.py -m browser -v
+      - name: Upload Wizard E2E logs, screenshots, and receipt
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: wizard-browser-e0-artifacts
+          path: ${{ runner.temp }}/e0-wizard-artifacts
+          if-no-files-found: warn

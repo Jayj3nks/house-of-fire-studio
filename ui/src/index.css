@@ -1,0 +1,2127 @@
+@import "tailwindcss";
+
+/* ─── Theme tokens ──────────────────────────────────────────────────────
+ * Tailwind v4 reads `@theme` once at compile time and emits utility
+ * classes that reference these CSS variables via `var(--color-...)` at
+ * runtime. That means a runtime override on `html[data-theme="..."]`
+ * cascades into every utility class without recompilation.
+ *
+ * Default theme (Classic) is the Cue Studio brand palette: warm
+ * cinematic tones (amber/gold) on cool charcoal. The Golden Hour
+ * theme overrides to a deeper warm palette with sunset gradients.
+ * To add a new theme, add another `[data-theme="..."]` block below —
+ * no code changes elsewhere are required for elements that use
+ * semantic tokens.
+ *
+ * Special tokens (cta-gradient, accent-cool, shadow vars) exist so
+ * components can opt into theme-aware gradients and glow effects with
+ * a single utility class.
+ */
+@theme {
+  /* Type scale — semantic, not numerical. Maps Tailwind's text-* utilities
+     to a fixed set so every component reads the same handful of sizes.
+       text-2xs  → 10px (badges, paths, micro-meta)
+       text-xs   → 11px (small body, navigation)
+       text-sm   → 12px (tabs, buttons, queue titles)
+       text-base → 13px (default body)
+       text-lg   → 14px (emphasized body, card titles)
+       text-xl   → 16px (project name)
+       text-2xl  → 18px (section h2)
+       text-3xl  → 24px (page h1 mobile)
+       text-4xl  → 28px (page h1)
+     Anything smaller than 10px is illegible at 1440+ widths and not
+     part of the system. */
+  --text-2xs: 10px;
+  --text-2xs--line-height: 1.4;
+  --text-xs: 11px;
+  --text-xs--line-height: 1.45;
+  --text-sm: 12px;
+  --text-sm--line-height: 1.45;
+  --text-base: 13px;
+  --text-base--line-height: 1.5;
+  --text-lg: 14px;
+  --text-lg--line-height: 1.5;
+  --text-xl: 16px;
+  --text-xl--line-height: 1.45;
+  --text-2xl: 18px;
+  --text-2xl--line-height: 1.4;
+  --text-3xl: 24px;
+  --text-3xl--line-height: 1.25;
+  --text-4xl: 28px;
+  --text-4xl--line-height: 1.25;
+  --text-4xl--letter-spacing: -0.035em;
+
+  /* Backgrounds */
+  --color-bg-primary: #0a0a0f;
+  --color-bg-secondary: #12121a;
+  --color-bg-tertiary: #1a1a25;
+  --color-bg-hover: #22222e;
+  --color-bg-active: #2a2a38;
+
+  /* Borders */
+  --color-border: #2a2a35;
+  --color-border-light: #3a3a48;
+
+  /* Text */
+  --color-text-primary: #e8e8ef;
+  --color-text-secondary: #9898a8;
+  --color-text-muted: #8c8ca0;  /* was #5a5a6a (2.9:1) — raised for WCAG-legible muted text, issue #7 */
+
+  /* Semantic accents — repointed per theme. The Cue Studio brand
+   * identity is warm (amber/gold). In the default Classic theme we
+   * carry that: accent-blue stays a saturated cool-blue for "action"
+   * affordances where hue contrast against the warm surround helps
+   * the eye find primary buttons (Generate, Save), but accent-green
+   * (success/progress) and accent-warm (selection rings) are amber.
+   * This keeps Golden Hour the "max warm" family and avoids forcing
+   * every theme into the same palette. */
+  --color-accent-green: #f59e0b;
+  --color-accent-green-hover: #fbbf24;
+  --color-accent-blue: #3b82f6;
+  --color-accent-blue-hover: #2563eb;
+  --color-accent-purple: #a855f7;
+  --color-accent-purple-hover: #c084fc;
+
+  /* Functional status indicators — HUE-stable across themes.
+   * These are universal "verified-good vs caution" semantic colors
+   * that need to stay visually distinct in every theme. Used for
+   * things like:
+   *   - LoRA selector: CivitAI-recommended (success/green) vs
+   *     fallback-default (warning/amber) weight ranges
+   *   - LoRA "guide available" indicator (success/green)
+   *   - warning/success status text across banners and callouts
+   * The HUES never change (a user who learns "green dot =
+   * recommended" sees the same meaning in any theme), but LIGHTNESS
+   * may adapt: light themes darken both (amber #fbbf24 is invisible
+   * on paper). Decorative greens/ambers (progress bars, active
+   * indicators, etc.) can still be remapped via accent-green and
+   * accent-warm without colliding with these status colors. */
+  --color-indicator-success: #22c55e;
+  --color-indicator-warning: #fbbf24;
+
+  /* Categorical chip palette — hue-per-category colors for small
+   * decorative UI (Director song-section chips, tab pills, energy
+   * dots, count badges). On the dark themes these are the tailwind
+   * -400 shades the components historically hardcoded (so nothing
+   * changes visually); light themes swap each hue to its -600/-700
+   * stop so chips stay legible on paper. Components must use these
+   * instead of literal text-{hue}-400 classes. */
+  --color-chip-yellow: #facc15;
+  --color-chip-green: #4ade80;
+  --color-chip-cyan: #22d3ee;
+  --color-chip-blue: #60a5fa;
+  --color-chip-purple: #c084fc;
+  --color-chip-pink: #f472b6;
+  --color-chip-teal: #2dd4bf;
+  --color-chip-orange: #fb923c;
+  --color-chip-gray: #9ca3af;
+  --color-chip-red: #f87171;
+
+  /* Media canvas — the letterbox surface directly behind <video>/
+   * <img> in the feed. Dark themes alias their bg-tertiary (no
+   * visual change); light themes keep it DARK: bright letterbox
+   * bars around footage cause glare and washed-out perceived
+   * contrast (same reason YouTube's light mode keeps the player
+   * area dark). */
+  --color-media-canvas: #1a1a25;
+
+  /* Warm accent (selection rings, "TAKES" label, active highlights).
+     Carries the Cue Studio brand hue across themes. */
+  --color-accent-warm: #f59e0b;
+  --color-accent-warm-hover: #fbbf24;
+
+  /* Cool accent — used for "AI" badges where we want a contrast
+     against the dominant warm/cool palette. In default theme this
+     equals accent-blue; in Golden Hour it's a violet that pops
+     against the warm sea. */
+  --color-accent-cool-from: #3b82f6;
+  --color-accent-cool-to: #6366f1;
+
+  /* CTA gradient — primary action buttons (e.g. Generate).
+     Default theme uses Cue Studio's warm amber gradient (brand
+     identity). Golden Hour deepens to red→orange for a sunset
+     gradient. Components using `bg-cta` adapt automatically. */
+  --color-gradient-cta-from: #f59e0b;
+  --color-gradient-cta-to: #fbbf24;
+
+  /* Toggle-active gradient — used for active states on mode toggles
+     (Director/Studio pill, similar). Default theme uses amber too;
+     Golden Hour shifts to red→orange. Kept separate from the CTA
+     gradient so a future theme can choose different colors for
+     primary actions vs active toggles. */
+  --color-gradient-toggle-from: #f59e0b;
+  --color-gradient-toggle-to: #fbbf24;
+
+  /* Active-frame gradient — used as a 2px diagonal-gradient ring
+     around the currently-selected media asset in the gallery.
+     Default theme: warm amber→gold diagonal. Golden Hour: warm
+     red→orange gradient that reads like stage-light spill across the
+     asset's edge. */
+  --color-gradient-active-frame-from: #f59e0b;
+  --color-gradient-active-frame-to: #fbbf24;
+
+  /* Theme-aware glow shadows. Default theme gets a subtle warm bloom
+     that matches the brand; Golden Hour intensifies. */
+  --shadow-accent-glow: 0 0 12px rgba(245, 158, 11, 0.3);
+  --shadow-active-ring: 0 0 0 2px var(--color-accent-warm);
+}
+
+/* Native UI (select popups, checkboxes, Firefox scrollbars, form
+ * autofill) follows the declared color scheme, not the app tokens.
+ * The app chrome is dark by default; Ivory overrides to light in
+ * its own block (attribute selector, later in the file, wins). */
+:root {
+  color-scheme: dark;
+}
+
+/* ─── House of Fire (Hip-Hop Studio) theme ─────────────────────────────
+ * Signature hip-hop studio palette: deep vinyl-obsidian surfaces,
+ * smoked copper-gold borders, blazing flame-orange/crimson primary CTAs,
+ * 24K studio gold progress/selection highlights, and royal hip-hop
+ * violet-magenta AI accents.
+ */
+[data-theme="house-of-fire"] {
+  --color-bg-primary: #080709;
+  --color-bg-secondary: #100d11;
+  --color-bg-tertiary: #18131a;
+  --color-bg-hover: #221b25;
+  --color-bg-active: #2c2230;
+
+  --color-border: #3f251b;
+  --color-border-light: #623926;
+
+  --color-text-primary: #f5f0e8;
+  --color-text-secondary: #b5a79b;
+  --color-text-muted: #93857a;
+
+  /* 24K studio gold for meters/progress/done; blazing ember orange for primary actions */
+  --color-accent-green: #f5b82e;
+  --color-accent-green-hover: #ffd166;
+  --color-accent-blue: #ff4d1a;
+  --color-accent-blue-hover: #ff6a3d;
+  --color-accent-purple: #c026d3;
+  --color-accent-purple-hover: #e879f9;
+
+  --color-accent-warm: #f5b82e;
+  --color-accent-warm-hover: #ffd166;
+
+  --color-accent-cool-from: #9333ea;
+  --color-accent-cool-to: #ec4899;
+
+  /* Blazing crimson -> fire orange CTAs and active toggles */
+  --color-gradient-cta-from: #dc2626;
+  --color-gradient-cta-to: #ff5a1f;
+
+  --color-gradient-toggle-from: #dc2626;
+  --color-gradient-toggle-to: #ff5a1f;
+
+  --color-gradient-active-frame-from: #dc2626;
+  --color-gradient-active-frame-to: #f5b82e;
+
+  --color-media-canvas: #120e14;
+
+  --shadow-accent-glow: 0 0 20px rgba(255, 77, 26, 0.45);
+  --shadow-active-ring: 0 0 8px rgba(245, 184, 46, 0.25);
+}
+
+[data-theme="house-of-fire"] .frame-active-gradient {
+  background-image:
+    linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)),
+    conic-gradient(
+      from 28deg,
+      #7f1d1d 0deg,
+      #dc2626 28deg,
+      #ff4d1a 56deg,
+      #7f1d1d 98deg,
+      #78350f 136deg,
+      #f5b82e 166deg,
+      #ff6b1a 194deg,
+      #7f1d1d 238deg,
+      #7f1d1d 268deg,
+      #e11d48 294deg,
+      #ff4d1a 322deg,
+      #7f1d1d 360deg
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* ─── Gold Vinyl theme (House of Fire daylight companion) ────────────── */
+[data-theme="gold-vinyl"] {
+  color-scheme: light;
+
+  --color-bg-primary: #f5efe6;
+  --color-bg-secondary: #fbf8f2;
+  --color-bg-tertiary: #fffdf9;
+  --color-bg-hover: #ece3d5;
+  --color-bg-active: #e2d5c1;
+
+  --color-border: #d9cab5;
+  --color-border-light: #c3ae90;
+
+  --color-text-primary: #241c17;
+  --color-text-secondary: #625447;
+  --color-text-muted: #726455;
+
+  --color-accent-blue: #c83214;
+  --color-accent-blue-hover: #a6260d;
+  --color-accent-green: #b45309;
+  --color-accent-green-hover: #92400e;
+
+  --color-accent-warm: #b45309;
+  --color-accent-warm-hover: #92400e;
+
+  --color-accent-cool-from: #7e22ce;
+  --color-accent-cool-to: #be185d;
+
+  --color-indicator-success: #15803d;
+  --color-indicator-warning: #b45309;
+
+  --color-chip-yellow: #a16207;
+  --color-chip-green: #15803d;
+  --color-chip-cyan: #0e7490;
+  --color-chip-blue: #1d4ed8;
+  --color-chip-purple: #7e22ce;
+  --color-chip-pink: #be185d;
+  --color-chip-teal: #0f766e;
+  --color-chip-orange: #c2410c;
+  --color-chip-gray: #4b5563;
+  --color-chip-red: #b91c1c;
+
+  --color-media-canvas: #141012;
+
+  --color-gradient-cta-from: #b91c1c;
+  --color-gradient-cta-to: #c83214;
+  --color-gradient-toggle-from: #b91c1c;
+  --color-gradient-toggle-to: #c83214;
+  --color-gradient-active-frame-from: #b91c1c;
+  --color-gradient-active-frame-to: #d97706;
+
+  --shadow-accent-glow: 0 2px 12px rgba(200, 50, 20, 0.28);
+  --shadow-active-ring: 0 0 0 2px rgba(200, 50, 20, 0.35);
+}
+
+/* ─── Golden Hour theme ─────────────────────────────────────────────────
+ * Warm cinematic palette. Inspired by late-afternoon sunlight: deep
+ * coffee-toned charcoals for surfaces, warm cream text, amber/gold for
+ * highlights and selections, red→orange gradient for primary actions,
+ * and a violet counterpoint for AI/intelligence affordances.
+ */
+[data-theme="golden-hour"] {
+  /* Deep neutral near-black backgrounds. Pure neutrals (no warm bias)
+     so the warm accents and warm borders carry the theme identity
+     without competing against the chrome. The ladder runs DEEPER
+     than v3 to match the reference render's near-pure-black
+     surfaces — the warm borders need a deep canvas to pop against. */
+  --color-bg-primary: #050505;
+  --color-bg-secondary: #0a0a0a;
+  --color-bg-tertiary: #121212;
+  --color-bg-hover: #1a1a1a;
+  --color-bg-active: #222222;
+
+  /* Warm-tinted borders. THIS is what makes Golden Hour feel "alive"
+     in the reference render: every control, section, dropdown, chip,
+     and slider gets a subtle warm dark outline. The borders carry the
+     theme identity even when the background is neutral and the
+     control is empty — without these, the chrome reads as a flat
+     neutral void with disconnected warm accents. With them, the
+     entire sidebar feels like a unified warm-cinematic space.
+
+     Calibrated to be visible but never loud — saturation roughly
+     matches a "mid-bg" surface, just shifted warm. */
+  --color-border: #3d2818;
+  --color-border-light: #5a3a22;
+
+  /* Text — neutral off-white with no temperature bias */
+  --color-text-primary: #eaeaea;
+  --color-text-secondary: #999999;
+  --color-text-muted: #8a8a8a;  /* was #555555 (2.7:1) — raised for WCAG-legible muted text, issue #7 */
+
+  /* Repoint semantic accents — both go warm in Golden Hour so the
+     theme reads cohesively, with deliberate hue separation between
+     them so they don't visually merge:
+       accent-blue  (action):           orange-500  punchy red-orange,
+                                                    used for primary
+                                                    affordances, focus
+                                                    rings, toggles.
+       accent-green (success/progress): amber-500   golden warm, used
+                                                    for progress bars,
+                                                    checkmarks, "done"
+                                                    states, LoRA active
+                                                    indicators.
+     A green progress bar against the warm theme felt out of place;
+     amber-500 (more golden than orange-500) keeps the "completion"
+     feel while sitting cleanly inside the warm palette. */
+  --color-accent-green: #f59e0b;
+  --color-accent-green-hover: #fbbf24;
+  --color-accent-blue: #f97316;
+  --color-accent-blue-hover: #fb923c;
+
+  --color-accent-warm: #f59e0b;
+  --color-accent-warm-hover: #fbbf24;
+
+  --color-accent-cool-from: #a855f7;
+  --color-accent-cool-to: #c084fc;
+
+  /* Sunset gradient for primary actions — punchy red→orange */
+  --color-gradient-cta-from: #dc2626;
+  --color-gradient-cta-to: #f97316;
+
+  /* Toggle-active gradient — same red→orange so the active mode
+     pill matches the reference render's vibrant CTA energy. */
+  --color-gradient-toggle-from: #dc2626;
+  --color-gradient-toggle-to: #f97316;
+
+  /* Active-frame gradient — diagonal deep-red→bright-gold around the
+     currently-selected asset. Wide hue gap (red-800 → amber-300) so
+     the transition reads clearly even on a 2px border. Combined with
+     shadow-active-ring's directional shadow biases, the active asset
+     looks like it's lit by a warm light source at top-left, with the
+     gradient on the bezel and the spillover glow integrating into
+     the surroundings. */
+  --color-gradient-active-frame-from: #991b1b;
+  --color-gradient-active-frame-to: #fbbf24;
+
+  /* Media canvas follows this theme's bg-tertiary (unchanged look) */
+  --color-media-canvas: #121212;
+
+  /* Warm bloom for primary actions */
+  --shadow-accent-glow: 0 0 18px rgba(249, 115, 22, 0.45);
+
+  /* Active-ring shadow — minimal. The visual character of the active
+   * frame in Golden Hour now lives ON the bezel itself (see the
+   * .frame-active-gradient override below — conic gradient with
+   * spotlight stops). The shadow is a tiny outer wash so the bright
+   * stops on the bezel "leak" a hint of warmth without an obvious
+   * halo competing with the on-bezel effect. */
+  --shadow-active-ring: 0 0 6px rgba(249, 115, 22, 0.15);
+}
+
+/* Golden Hour active-frame bezel: conic-gradient "spotlight stops".
+ *
+ * The user wants the BORDER LINE itself to vary — bright orange in
+ * some sections like spotlights catching the edge, dimmer ember
+ * tones in other sections. Crucially, the dim sections should still
+ * be visible against the panel — never fading fully into the
+ * background. This is what a conic-gradient does naturally: it
+ * sweeps a colour list around a centre point, so each side of the
+ * border picks up a different stop.
+ *
+ * The stops below are deliberately asymmetric — three "hot zones"
+ * (orange, gold, ember-red) at 25-50°, 160-185°, and 285-315°,
+ * separated by deep burnt-orange "shadow" sections (#7c2d12,
+ * tailwind orange-900) that read as ember glow rather than negative
+ * space. Sharp transitions on the leading edge of each hot zone
+ * (shadow→bright over 25°) create the "spotlight just hits the
+ * edge here" feel; gentler transitions away.
+ *
+ * Earlier version used `var(--color-bg-primary)` for the valley
+ * stops which made the border literally invisible on those sides —
+ * fixed 2026-05-03 by swapping to orange-900 so the bezel stays
+ * coherent all the way around.
+ *
+ * `from 30deg` rotates the stops so the hot zones don't land on
+ * exact cardinal sides — keeps the effect organic rather than
+ * looking like a top/right/bottom decoration pattern. */
+[data-theme="golden-hour"] .frame-active-gradient {
+  background-image:
+    linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)),
+    conic-gradient(
+      from 30deg,
+      #7c2d12 0deg,
+      #ea580c 28deg,
+      #f97316 52deg,
+      #7c2d12 95deg,
+      #7c2d12 135deg,
+      #fbbf24 162deg,
+      #f97316 188deg,
+      #7c2d12 232deg,
+      #7c2d12 262deg,
+      #dc2626 287deg,
+      #ea580c 315deg,
+      #7c2d12 360deg
+    );
+  background-origin: border-box;
+  background-clip: padding-box, border-box;
+}
+
+/* ─── Ivory theme ────────────────────────────────────────────────────────
+ * Light theme — Golden Hour in daylight. Warm paper surfaces, coffee-
+ * toned text, burnt-orange accents. The elevation ladder is inverted
+ * relative to the dark themes: the page canvas is the deepest cream,
+ * panels are lighter, and inputs sit near-white — matching how light
+ * UIs read elevation — while hover/active states DARKEN.
+ *
+ * Contrast notes (all vs bg-secondary #f9f6ee unless stated):
+ *   text-muted #746b5b        4.9:1  (issue #7 rule: muted stays legible)
+ *   text-secondary #675e4e    6.0:1
+ *   accent-blue #c2410c       4.8:1 as text; white text on it 5.2:1
+ *   CTA stops #c2410c→#b45309 white text 5.2:1 / 5.0:1
+ */
+[data-theme="blender"] {
+  /* Blender-inspired dark: cool charcoal surfaces, NOT warm. The
+     identity here is "professional creative tool" — think the
+     viewport, outliner, and properties panels of Blender 3D. Cool
+     grey ladder with a single warm accent (signature Blender orange
+     #ea7600) so the theme reads as a real alternative to Golden
+     Hour, not a recolor of it.
+     Surfaces deliberately lean cool (#232323 base) instead of pure
+     neutral so the warm orange accent pops without needing extra
+     saturation. */
+  --color-bg-primary: #1d1d1d;
+  --color-bg-secondary: #232323;
+  --color-bg-tertiary: #2b2b2b;
+  --color-bg-hover: #353535;
+  --color-bg-active: #404040;
+
+  /* Borders carry a faint cool cast — matches the cool background
+     ladder so the chrome feels like one material, not assembled
+     pieces. Slightly darker than bg-hover so dividers recede. */
+  --color-border: #3a3a3a;
+  --color-border-light: #4a4a4a;
+
+  /* Text — neutral off-white with the same temperature as the
+     background so headers don't fight the orange accent. */
+  --color-text-primary: #e8e8e8;
+  --color-text-secondary: #b8b8b8;
+  --color-text-muted: #8a8a8a;
+
+  /* Accents — Blender orange #ea7600 drives both action affordances
+     (accent-blue = primary CTA, focus rings, toggle pills) and the
+     gradient stops. accent-green stays warm-amber to keep the
+     "completion/progress" idiom consistent across themes (instead
+     of going pure green which would clash with the cool bg). */
+  --color-accent-green: #f59e0b;
+  --color-accent-green-hover: #fbbf24;
+  --color-accent-blue: #ea7600;
+  --color-accent-blue-hover: #ff8c1a;
+
+  --color-accent-warm: #ea7600;
+  --color-accent-warm-hover: #ff8c1a;
+
+  /* Cool-mode accent pair — kept lavender to differentiate from
+     the warm theme family (Golden Hour uses this too — intentional,
+     cross-theme consistency for the rare "cool" affordance). */
+  --color-accent-cool-from: #a855f7;
+  --color-accent-cool-to: #c084fc;
+
+  /* CTA gradient — Blender orange mono-tone, slight bump to
+     secondary stop for depth. */
+  --color-gradient-cta-from: #d97706;
+  --color-gradient-cta-to: #ea7600;
+
+  /* Toggle-active gradient — same orange pair so the active mode
+     pill reads as the same identity as primary CTAs. */
+  --color-gradient-toggle-from: #d97706;
+  --color-gradient-toggle-to: #ea7600;
+
+  /* Active-frame gradient — deeper burnt-orange to bright orange
+     for the bezel highlight around the selected asset. Narrower
+     hue gap than Golden Hour (no red→gold; just orange→bright
+     orange) to match the single-accent Blender aesthetic. */
+  --color-gradient-active-frame-from: #c2410c;
+  --color-gradient-active-frame-to: #fb923c;
+
+  /* Media canvas — same as bg-tertiary so generated videos blend
+     into the chrome. */
+  --color-media-canvas: #2b2b2b;
+
+  /* Glow tuned to Blender orange rather than Golden Hour red. */
+  --shadow-accent-glow: 0 0 18px rgba(234, 118, 0, 0.40);
+  --shadow-active-ring: 0 0 6px rgba(234, 118, 0, 0.18);
+}
+
+/* Blender dark active-frame bezel — same "spotlight stops" idea as
+ * Golden Hour, but in monochrome orange. Five stops around the
+ * conic to create the "lit by a single light source" effect that
+ * makes the active asset feel tactile. */
+[data-theme="blender"] .frame-active-gradient {
+  background-image:
+    linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)),
+    conic-gradient(
+      from var(--frame-angle, 0deg),
+      var(--color-gradient-active-frame-from) 0deg,
+      var(--color-gradient-active-frame-to) 35deg,
+      var(--color-bg-secondary) 90deg,
+      var(--color-bg-secondary) 180deg,
+      var(--color-gradient-active-frame-from) 235deg,
+      var(--color-gradient-active-frame-to) 305deg,
+      var(--color-bg-secondary) 360deg
+    );
+  background-blend-mode: normal, normal;
+  /* Mask trick: hide the conic behind the inner element, leaving
+   * only the bezel ring visible. */
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask-composite: exclude;
+  padding: 1px;
+}
+
+[data-theme="ivory"] {
+  /* Native form controls (selects, checkboxes, scrollbars the UA
+     draws) must render light — without this they stay dark because
+     the app's default themes never declare a scheme. */
+  color-scheme: light;
+
+  --color-bg-primary: #f2ede2;
+  --color-bg-secondary: #f9f6ee;
+  --color-bg-tertiary: #fffdf7;
+  --color-bg-hover: #ebe4d3;
+  --color-bg-active: #e2d8c2;
+
+  /* Warm sand borders — same "warm outlines carry the identity" idea
+     as Golden Hour, flipped for a light canvas. */
+  --color-border: #d8cdb6;
+  --color-border-light: #c4b696;
+
+  --color-text-primary: #2d271f;
+  --color-text-secondary: #675e4e;
+  --color-text-muted: #746b5b;
+
+  /* Repointed accents — burnt orange for actions (dark enough that
+     the app-wide hardcoded white button text passes AA), deep amber
+     for success/progress. Hover DARKENS (light-theme convention). */
+  --color-accent-blue: #c2410c;
+  --color-accent-blue-hover: #9a3412;
+  --color-accent-green: #b45309;
+  --color-accent-green-hover: #92400e;
+
+  --color-accent-warm: #b45309;
+  --color-accent-warm-hover: #92400e;
+
+  /* Violet counterpoint for AI badges — darker stops than Golden
+     Hour's so white badge text stays readable. */
+  --color-accent-cool-from: #7c3aed;
+  --color-accent-cool-to: #8b5cf6;
+
+  /* Functional indicators — HUES stay green/amber (so learned
+     meaning carries across themes) but both darken, because #22c55e
+     and especially #fbbf24 are near-invisible on paper. */
+  --color-indicator-success: #15803d;
+  --color-indicator-warning: #b45309;
+
+  /* Categorical chips — same hues as the dark themes, dropped to
+     their -600/-700 stops for legibility on paper. */
+  --color-chip-yellow: #a16207;
+  --color-chip-green: #15803d;
+  --color-chip-cyan: #0e7490;
+  --color-chip-blue: #1d4ed8;
+  --color-chip-purple: #7e22ce;
+  --color-chip-pink: #be185d;
+  --color-chip-teal: #0f766e;
+  --color-chip-orange: #c2410c;
+  --color-chip-gray: #4b5563;
+  --color-chip-red: #b91c1c;
+
+  /* Media canvas stays DARK on the light theme — a deep warm
+     near-black so video letterboxing doesn't glare against paper. */
+  --color-media-canvas: #1c1712;
+
+  /* Daylight sunset gradient — burnt orange → deep amber. Kept dark
+     enough for the white CTA label at both stops. */
+  --color-gradient-cta-from: #c2410c;
+  --color-gradient-cta-to: #b45309;
+  --color-gradient-toggle-from: #c2410c;
+  --color-gradient-toggle-to: #b45309;
+  --color-gradient-active-frame-from: #c2410c;
+  --color-gradient-active-frame-to: #f59e0b;
+
+  /* Light themes signal elevation with soft drop shadows, not glow */
+  --shadow-accent-glow: 0 2px 12px rgba(154, 82, 18, 0.28);
+  --shadow-active-ring: 0 0 0 2px rgba(194, 65, 12, 0.35);
+}
+
+/* ─── Graphite theme ─────────────────────────────────────────────────────
+ * Light theme — Blender in daylight. Cool grey paper with a deeper
+ * burnt-orange accent so it stays warm against the cool background.
+ * Same elevation ladder as Daylight/Pearl: lighter surfaces go DOWN
+ * the ladder (paper feel) and hover/active go slightly darker. */
+[data-theme="graphite"] {
+  color-scheme: light;
+
+  --color-bg-primary: #dedede;
+  --color-bg-secondary: #e8e8e8;
+  --color-bg-tertiary: #f1f1f1;
+  --color-bg-hover: #d4d4d4;
+  --color-bg-active: #c4c4c4;
+
+  /* Cool grey borders, slightly darker than bg-hover so dividers
+     read as deliberate seams rather than noise. */
+  --color-border: #c0c0c0;
+  --color-border-light: #aeaeae;
+
+  --color-text-primary: #1f1f1f;
+  --color-text-secondary: #4a4a4a;
+  --color-text-muted: #5e5e5e;
+
+  /* Burnt-orange (Blender signature darkened for paper contrast).
+     White text on it 4.6:1 — meets AA-large. */
+  --color-accent-blue: #c26800;
+  --color-accent-blue-hover: #a85800;
+
+  /* Keep amber as the "warm success" cue for consistency with the
+     dark Blender variant. */
+  --color-accent-green: #c26800;
+  --color-accent-green-hover: #a85800;
+
+  --color-accent-warm: #c26800;
+  --color-accent-warm-hover: #a85800;
+
+  --color-accent-cool-from: #7c3aed;
+  --color-accent-cool-to: #a855f7;
+
+  /* CTA gradient — burnt-orange pair, both dark enough to keep the
+     app-wide hardcoded white label readable. */
+  --color-gradient-cta-from: #b85c00;
+  --color-gradient-cta-to: #c26800;
+  --color-gradient-toggle-from: #b85c00;
+  --color-gradient-toggle-to: #c26800;
+  --color-gradient-active-frame-from: #9a4400;
+  --color-gradient-active-frame-to: #c26800;
+
+  --color-media-canvas: #d8d8d8;
+
+  /* Light theme elevation cue — soft drop shadow, not glow. */
+  --shadow-accent-glow: 0 2px 12px rgba(154, 82, 18, 0.30);
+  --shadow-active-ring: 0 0 0 2px rgba(154, 82, 18, 0.40);
+}
+
+/* ─── Daylight theme ─────────────────────────────────────────────────────
+ * Light theme — Classic in daylight. Cool gray-white paper, blue
+ * accents, flat green CTA. The conventional "light mode" for users
+ * coming from bright rooms. Same inverted elevation ladder as Ivory.
+ */
+[data-theme="daylight"] {
+  color-scheme: light;
+
+  --color-bg-primary: #f4f5f7;
+  --color-bg-secondary: #fafbfc;
+  --color-bg-tertiary: #ffffff;
+  --color-bg-hover: #e9ebef;
+  --color-bg-active: #dde0e6;
+
+  --color-border: #d5d9e0;
+  --color-border-light: #c3c8d2;
+
+  --color-text-primary: #1d2129;
+  --color-text-secondary: #57606e;
+  --color-text-muted: #68707f;
+
+  /* blue-600 action accent — dark enough for the app-wide hardcoded
+     white button text; hover darkens (light-theme convention). */
+  --color-accent-blue: #2563eb;
+  --color-accent-blue-hover: #1d4ed8;
+  /* green-700 success/progress — white text passes AA on it. */
+  --color-accent-green: #15803d;
+  --color-accent-green-hover: #166534;
+
+  --color-accent-warm: #b45309;
+  --color-accent-warm-hover: #92400e;
+
+  --color-accent-cool-from: #4f46e5;
+  --color-accent-cool-to: #4338ca;
+
+  --color-indicator-success: #15803d;
+  --color-indicator-warning: #b45309;
+
+  /* Same light chip stops as Ivory — they're hue-per-category and
+     theme-agnostic on paper. */
+  --color-chip-yellow: #a16207;
+  --color-chip-green: #15803d;
+  --color-chip-cyan: #0e7490;
+  --color-chip-blue: #1d4ed8;
+  --color-chip-purple: #7e22ce;
+  --color-chip-pink: #be185d;
+  --color-chip-teal: #0f766e;
+  --color-chip-orange: #c2410c;
+  --color-chip-gray: #4b5563;
+  --color-chip-red: #b91c1c;
+
+  /* Flat green CTA (Classic's identity) and flat blue toggles/frames */
+  --color-gradient-cta-from: #15803d;
+  --color-gradient-cta-to: #15803d;
+  --color-gradient-toggle-from: #2563eb;
+  --color-gradient-toggle-to: #2563eb;
+  --color-gradient-active-frame-from: #2563eb;
+  --color-gradient-active-frame-to: #2563eb;
+
+  /* Media letterbox stays dark — cool near-black to match the palette */
+  --color-media-canvas: #14161a;
+
+  --shadow-accent-glow: 0 2px 12px rgba(37, 99, 235, 0.22);
+  --shadow-active-ring: 0 0 0 2px rgba(37, 99, 235, 0.35);
+}
+
+/* ─── Pearl theme ────────────────────────────────────────────────────────
+ * Light theme — Onyx in daylight. Monochrome: white and grey paper,
+ * charcoal text and accents. Like Onyx, the only hue comes from the
+ * functional indicator and chip tokens.
+ */
+[data-theme="pearl"] {
+  color-scheme: light;
+
+  --color-bg-primary: #f2f2f2;
+  --color-bg-secondary: #f9f9f9;
+  --color-bg-tertiary: #ffffff;
+  --color-bg-hover: #e8e8e8;
+  --color-bg-active: #dedede;
+
+  --color-border: #d4d4d4;
+  --color-border-light: #bfbfbf;
+
+  --color-text-primary: #171717;
+  --color-text-secondary: #525252;
+  --color-text-muted: #646464;
+
+  /* Charcoal accents — same dual-duty calibration as Onyx (button
+     background under white text AND text/border on light surfaces),
+     inverted: #525252 carries white text at 7.4:1 and reads clearly
+     as text on the paper surfaces. Hover darkens. */
+  --color-accent-blue: #525252;
+  --color-accent-blue-hover: #404040;
+  --color-accent-green: #525252;
+  --color-accent-green-hover: #404040;
+
+  --color-accent-warm: #737373;
+  --color-accent-warm-hover: #525252;
+
+  /* Slightly blue-grey for AI badges — nearly neutral, mirrors Onyx */
+  --color-accent-cool-from: #64748b;
+  --color-accent-cool-to: #475569;
+
+  --color-indicator-success: #15803d;
+  --color-indicator-warning: #b45309;
+
+  --color-chip-yellow: #a16207;
+  --color-chip-green: #15803d;
+  --color-chip-cyan: #0e7490;
+  --color-chip-blue: #1d4ed8;
+  --color-chip-purple: #7e22ce;
+  --color-chip-pink: #be185d;
+  --color-chip-teal: #0f766e;
+  --color-chip-orange: #c2410c;
+  --color-chip-gray: #4b5563;
+  --color-chip-red: #b91c1c;
+
+  /* Dark charcoal gradient for the CTA — Onyx's light-grey gradient
+     inverted; white label reads at 10:1+. */
+  --color-gradient-cta-from: #404040;
+  --color-gradient-cta-to: #171717;
+  --color-gradient-toggle-from: #404040;
+  --color-gradient-toggle-to: #6b6b6b;
+  --color-gradient-active-frame-from: #737373;
+  --color-gradient-active-frame-to: #737373;
+
+  /* Neutral near-black media letterbox */
+  --color-media-canvas: #191919;
+
+  --shadow-accent-glow: 0 2px 10px rgba(0, 0, 0, 0.18);
+  --shadow-active-ring: 0 0 0 2px rgba(82, 82, 82, 0.4);
+}
+
+/* ─── Onyx theme ─────────────────────────────────────────────────────────
+ * Minimalist monochrome palette. Pure-black canvas, neutral grey
+ * surfaces, white-toned accents. No color tint anywhere — affordances
+ * rely on brightness contrast and shape rather than hue. The
+ * functional indicator tokens (--color-indicator-success / -warning)
+ * stay at their universal green/amber values so semantic indicators
+ * (LoRA recommended-vs-default, etc.) remain meaningful even in this
+ * otherwise-grey palette.
+ */
+[data-theme="onyx"] {
+  /* Background ladder — pure black anchor, evenly-spaced greys
+     above. Even step sizes (~10 units) so the surface hierarchy
+     reads cleanly without any one tier dominating. */
+  --color-bg-primary: #000000;
+  --color-bg-secondary: #0d0d0d;
+  --color-bg-tertiary: #1a1a1a;
+  --color-bg-hover: #262626;
+  --color-bg-active: #333333;
+
+  /* Borders — neutral mid-grey. Visible against the dark
+     surfaces but not loud. */
+  --color-border: #2a2a2a;
+  --color-border-light: #3d3d3d;
+
+  /* Text — slightly off-white for the brightest tier (pure white
+     on pure black is harsh on the eyes during long sessions). */
+  --color-text-primary: #e8e8e8;
+  --color-text-secondary: #a0a0a0;
+  --color-text-muted: #8f8f8f;  /* was #5a5a5a (3.0:1) — raised for WCAG-legible muted text, issue #7 */
+
+  /* Accents — neutral greys instead of color. Action affordances
+     (accent-blue) and decorative success indicators (accent-green)
+     both go through mid-greys; the ONLY hue in this theme comes
+     from the functional indicator tokens (success=green,
+     warning=amber) which stay at their universal values.
+     Calibration note: accent-blue and accent-green serve
+     dual-duty as both BACKGROUND for buttons (need white text to
+     read on top) and as TEXT/BORDER for affordances on dark
+     surfaces (need to be bright enough to read). The grey
+     sweet-spot for both is around #666 — white on it has ~5.7:1
+     contrast (passes AA body), and it has ~3.7:1 against bg-tertiary
+     #1a1a1a (just borderline for borders/focus rings, but fine for
+     a monochrome theme where button affordances matter more than
+     border intensity). Brighter greys break white-text legibility on
+     the many `bg-accent-blue text-white` buttons across the app
+     (Director CTAs, Generate, Retake, the active-count badge, etc).
+     Hover state ~2 steps brighter for clear hover feedback. */
+  --color-accent-blue: #666666;
+  --color-accent-blue-hover: #8a8a8a;
+  --color-accent-green: #666666;
+  --color-accent-green-hover: #8a8a8a;
+
+  --color-accent-warm: #a0a0a0;
+  --color-accent-warm-hover: #c0c0c0;
+
+  /* Cool accent (used for "AI" badges) — slightly bluer grey to
+     give that one specific surface a tiny bit of identity without
+     breaking the monochrome rule. So small it reads as nearly
+     neutral. */
+  --color-accent-cool-from: #9098a8;
+  --color-accent-cool-to: #b0b8c8;
+
+  /* CTA gradient (Generate button) — subtle light-grey gradient.
+     Bright enough to dominate as the primary action but stays in
+     the monochrome lane. */
+  --color-gradient-cta-from: #888888;
+  --color-gradient-cta-to: #b8b8b8;
+
+  /* Toggle-active gradient — mid-grey range. The toggle button
+     uses hardcoded white text + shadow-accent-glow halo, so the
+     background needs to be dark enough that white text reads
+     cleanly without competing with the glow. Range chosen to
+     roughly match Golden Hour's #dc2626→#f97316 luminance band
+     (~0.08→0.27) so both themes feel similarly "lit" against
+     their dark chrome without blowing out the foreground text. */
+  --color-gradient-toggle-from: #4d4d4d;
+  --color-gradient-toggle-to: #8c8c8c;
+
+  /* Media canvas follows this theme's bg-tertiary (unchanged look) */
+  --color-media-canvas: #1a1a1a;
+
+  /* Active-frame gradient — flat mid-grey ring around the
+     selected asset. Both stops the same so it reads as a clean
+     solid border, not a gradient. */
+  --color-gradient-active-frame-from: #888888;
+  --color-gradient-active-frame-to: #888888;
+
+  /* Glow shadows — subtle white wash, much dimmer than Golden
+     Hour's warm bloom. Maintains the active-asset focus signal
+     without breaking the minimalist feel. */
+  --shadow-accent-glow: 0 0 12px rgba(255, 255, 255, 0.18);
+  --shadow-active-ring: 0 0 4px rgba(255, 255, 255, 0.12);
+}
+
+/* Custom utility classes that use the theme tokens. These let
+ * components opt into theme-aware gradient and glow effects. */
+@layer utilities {
+  .bg-cta {
+    background-image: linear-gradient(
+      to right,
+      var(--color-gradient-cta-from),
+      var(--color-gradient-cta-to)
+    );
+  }
+  .bg-toggle-active {
+    background-image: linear-gradient(
+      to right,
+      var(--color-gradient-toggle-from),
+      var(--color-gradient-toggle-to)
+    );
+  }
+  /* Gradient ring around active media frames. Uses the dual-background
+   * trick: layer 1 fills the interior (clipped to padding-box) with the
+   * card's surface colour, layer 2 fills the entire box (clipped to
+   * border-box) with a gradient. The 2px transparent border acts as a
+   * "window" through which the gradient layer is visible.
+   *
+   * Default theme: linear gradient with both stops the same colour
+   * (= flat solid bezel, preserves prior look).
+   *
+   * Golden Hour: see [data-theme="golden-hour"] block below — uses a
+   * conic-gradient for "spotlights along the edge" effect.
+   *
+   * Use with `border-2 border-transparent` and a wrapping element
+   * that needs `bg-bg-secondary`-equivalent interior. */
+  .frame-active-gradient {
+    background-image:
+      linear-gradient(var(--color-bg-secondary), var(--color-bg-secondary)),
+      linear-gradient(
+        135deg,
+        var(--color-gradient-active-frame-from),
+        var(--color-gradient-active-frame-to)
+      );
+    background-origin: border-box;
+    background-clip: padding-box, border-box;
+  }
+  .bg-cta-vertical {
+    background-image: linear-gradient(
+      to bottom,
+      var(--color-gradient-cta-from),
+      var(--color-gradient-cta-to)
+    );
+  }
+  .bg-accent-cool {
+    background-image: linear-gradient(
+      to right,
+      var(--color-accent-cool-from),
+      var(--color-accent-cool-to)
+    );
+  }
+  .shadow-accent-glow {
+    box-shadow: var(--shadow-accent-glow);
+  }
+  .shadow-active-ring {
+    box-shadow: var(--shadow-active-ring);
+  }
+  /* Smooth color transitions on theme switch — prevents a jarring
+   * instant repaint. 200ms is fast enough to feel responsive but
+   * slow enough to read as intentional, not a flash. */
+  .theme-transition,
+  .theme-transition * {
+    transition:
+      background-color 200ms ease-out,
+      border-color 200ms ease-out,
+      color 200ms ease-out,
+      box-shadow 200ms ease-out;
+  }
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--color-bg-primary);
+  color: var(--color-text-primary);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  overflow: hidden;
+}
+
+#root {
+  height: 100vh;
+  height: 100dvh;
+  width: 100vw;
+}
+
+/* Global scrollbar styling. We deliberately make the bar thin (6px)
+ * and use a softened version of --color-border so the thumb visually
+ * recedes into the card chrome. The user asked to dial back the
+ * contrast — at rest the thumb is barely visible against the dark
+ * theme, only fading in on hover. The scrollbar-color universal
+ * selector keeps Firefox in sync via the standard `*` API. */
+::-webkit-scrollbar { width: 6px; height: 6px; background: transparent; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-border) 70%, transparent); border-radius: 3px; }
+::-webkit-scrollbar-thumb:hover { background: color-mix(in srgb, var(--color-border-light) 80%, transparent); }
+::-webkit-scrollbar-thumb:horizontal { background: color-mix(in srgb, var(--color-border-light) 80%, transparent); }
+/* Firefox uses the standard scrollbar-color API. Border-tinted thumb
+   keeps the bar quiet against the card surface. */
+* { scrollbar-color: color-mix(in srgb, var(--color-border) 70%, transparent) transparent; scrollbar-width: thin; }
+
+/* Higher-contrast scrollbar for surfaces where the thumb must be
+   findable, not just decorative — e.g. the Additional References
+   section once it grows past its 40vh ceiling. The user kept the
+   request to soften it: use the same border-derived tint instead of
+   text-muted so it matches the global scrollbar above and doesn't
+   shout against the dark theme. */
+.scrollbar-visible::-webkit-scrollbar-thumb { background: color-mix(in srgb, var(--color-border-light) 80%, transparent); }
+.scrollbar-visible { scrollbar-color: color-mix(in srgb, var(--color-border-light) 80%, transparent) transparent; scrollbar-width: thin; }
+
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  height: 4px;
+  background: var(--color-border);
+  border-radius: 2px;
+  outline: none;
+  width: 100%;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--color-text-primary);
+  cursor: pointer;
+  border: 2px solid var(--color-bg-primary);
+}
+
+@media (max-width: 767px) {
+  /* Prevent iOS auto-zoom on input focus (triggers at font-size < 16px) */
+  input[type="text"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+
+  input[type="range"] {
+    height: 6px;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    width: 20px;
+    height: 20px;
+  }
+}
+
+/* Global application frame: one navigation header and one status footer. */
+.application-shell { display:flex; flex-direction:column; width:100%; height:100%; min-width:0; overflow:hidden; background:var(--color-bg-primary); color:var(--color-text-primary); }
+/* Header is now single-column: the brand block was removed (logo + name
+   live in the browser tab title + favicon instead, so the in-app header
+   is just the section navigation, full-width). */
+/* The header's bottom border was the thin horizontal line that ran
+   across the viewport between the tab row and the active page. The
+   user asked to drop it so the page content butts against the
+   header without a hairline divider. The .application-tabs pill
+   already has its own rounded border, so removing the parent
+   separator doesn't leave any unintended gap. */
+/* The header has NO bottom padding: the tabs pill's own bottom border
+   (a rounded rect inset 16px from the viewport edges) is the last
+   horizontal line of the header. With an 8px band underneath it, the
+   Studio's column divider — which starts at the top of the content
+   row — was left hanging 8px below that line with a visible gap, and
+   it never visually connected to the tab bar. The narrow breakpoints
+   below already used `padding: … 0`, so this makes desktop match. */
+.application-header { display:flex; align-items:center; min-height:52px; flex-shrink:0; padding:8px 16px 0; gap:12px; background:var(--color-bg-secondary); z-index:30; }
+.application-brand { display:flex; align-items:center; gap:9px; flex-shrink:0; padding:4px 10px 4px 6px; border:1px solid var(--color-border); border-radius:12px; background:color-mix(in srgb,var(--color-bg-primary) 72%,transparent); cursor:pointer; transition:border-color .15s,background .15s,box-shadow .15s; }
+.application-brand:hover { border-color:var(--color-border-light); background:var(--color-bg-hover); box-shadow:var(--shadow-accent-glow); }
+.application-brand__logo { width:30px; height:30px; border-radius:8px; flex-shrink:0; }
+.application-brand__text { display:flex; flex-direction:column; line-height:1.05; text-align:left; }
+.application-brand__title { font-size:12px; font-weight:800; letter-spacing:0.06em; text-transform:uppercase; background:linear-gradient(95deg,var(--color-gradient-cta-from),var(--color-accent-warm)); -webkit-background-clip:text; background-clip:text; color:transparent; white-space:nowrap; }
+.application-brand__sub { font-size:9px; font-weight:700; letter-spacing:0.18em; text-transform:uppercase; color:var(--color-text-muted); white-space:nowrap; }
+@media (max-width: 1020px) {
+  .application-brand { padding:4px; }
+  .application-brand__text { display:none; }
+}
+.application-actions { justify-self:end; display:flex; align-items:center; gap:8px; }
+/* ActionMenu — the shared "more actions" popover. */
+.action-menu { position:absolute; right:0; bottom:calc(100% + 6px); z-index:40; display:flex; flex-direction:column; min-width:170px; padding:4px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-primary); box-shadow:0 10px 28px rgba(0,0,0,.45); }
+.action-menu__item { display:flex; align-items:center; gap:8px; width:100%; padding:7px 8px; border-radius:6px; font-size:var(--text-xs); color:var(--color-text-secondary); text-align:left; transition:background .12s,color .12s; }
+.action-menu__item:hover:not(:disabled) { background:var(--color-bg-hover); color:var(--color-text-primary); }
+.action-menu__item:disabled { opacity:.45; cursor:not-allowed; }
+.action-menu__item--danger { color:var(--color-chip-red); }
+.action-menu__item--danger:hover:not(:disabled) { background:color-mix(in srgb,var(--color-chip-red) 14%,transparent); color:var(--color-chip-red); }
+.action-menu__icon { display:inline-flex; align-items:center; opacity:.85; }
+
+.application-navigation { min-width:0; width:100%; }
+/* ------------------------------------------------------------------
+ * TabStrip — the single tab primitive (ui/src/components/shared/
+ * TabStrip.tsx). Three skins over one behaviour: "section" is the
+ * application navigation (solid accent per section), "pill" is a
+ * sub-navigation strip, "segmented" is a two-way switch.
+ * ------------------------------------------------------------------ */
+.tab-strip { display:flex; align-items:stretch; min-width:0; }
+.tab-strip__tab { display:flex; align-items:center; justify-content:center; gap:8px; min-width:0; color:var(--color-text-muted); font-size:var(--text-sm); font-weight:500; transition:background .15s,color .15s; white-space:nowrap; }
+.tab-strip__tab > span { overflow:hidden; text-overflow:ellipsis; }
+.tab-strip__tab.is-disabled { opacity:.55; cursor:not-allowed; }
+.tab-strip__tab.is-disabled:hover { background:transparent; color:var(--color-text-muted); }
+.tab-strip__label-short { display:none; }
+/* Badge shared by every variant. */
+.tab-strip__badge { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:var(--color-accent-blue); color:#fff; font-size:var(--text-2xs); font-weight:600; line-height:1; }
+
+/* variant: section — the application navigation. Each section keeps
+   its own solid accent so the eye knows which page is open. */
+.tab-strip--section { gap:4px; padding:5px; width:100%; border:1px solid var(--color-border); border-radius:12px; background:color-mix(in srgb,var(--color-bg-primary) 60%,transparent); }
+.tab-strip__tab--section { flex:1 1 0; min-height:36px; padding:0 16px; border-radius:8px; }
+.tab-strip__tab--section:hover { color:var(--color-text-primary); background:var(--color-bg-hover); }
+.tab-strip__tab--section.is-active { color:var(--color-text-primary); background:var(--color-bg-secondary); box-shadow:inset 0 0 0 1px var(--color-border-light),0 1px 2px rgba(0,0,0,.18); }
+
+/* variant: pill — sub-navigation (Director briefing, Studio). */
+.tab-strip--pill { gap:4px; padding:4px; width:100%; border:1px solid var(--color-border); border-radius:10px; background:color-mix(in srgb,var(--color-bg-primary) 60%,transparent); }
+.tab-strip__tab--pill { flex:1 1 0; min-height:30px; padding:0 10px; border-radius:7px; font-size:var(--text-xs); gap:6px; }
+.tab-strip__tab--pill:hover { color:var(--color-text-primary); background:var(--color-bg-hover); }
+.tab-strip__tab--pill.is-active { color:#fff; background:var(--color-accent-blue); }
+
+/* variant: segmented — a two-way switch inside a panel. */
+.tab-strip--segmented { gap:4px; width:100%; }
+.tab-strip__tab--segmented { flex:1 1 0; min-height:32px; padding:0 8px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg-tertiary); font-size:var(--text-xs); }
+.tab-strip__tab--segmented:hover { color:var(--color-text-primary); border-color:var(--color-border-light); }
+.tab-strip__tab--segmented.is-active { color:#fff; background:var(--color-accent-blue); border-color:var(--color-accent-blue); }
+/* The Director's briefing tabs keep their own accents so the eye can
+   tell at a glance which surface is open. */
+.tab-strip__tab--segmented[data-section="music"].is-active        { background:#b45309; border-color:#b45309; color:#fff; }
+.tab-strip__tab--segmented[data-section="references"].is-active { background:#0f766e; border-color:#0f766e; color:#fff; }
+.tab-strip__tab--segmented[data-section="description"].is-active { background:var(--color-accent-blue); border-color:var(--color-accent-blue); color:#fff; }
+
+@media(max-width:640px) {
+  .tab-strip__label { display:none; }
+  .tab-strip__label-short { display:inline; }
+}
+
+/* The Director status bar wears the same shell as the tab strip above
+   it: one rounded, bordered surface that groups the whole row. Before
+   this it was a bare strip glued to the bottom edge of the stage, and
+   it read as a leftover of the columns rather than as its own
+   element. */
+.director-status-card {
+  display:flex; align-items:center; gap:12px; width:100%;
+  padding:6px 12px; min-height:44px;
+  border:1px solid var(--color-border); border-radius:12px;
+  background:color-mix(in srgb,var(--color-bg-primary) 60%,transparent);
+}
+.application-header-project { display:none; }
+.application-header-project-name { display:none; }
+/* The tabs row stretches edge-to-edge inside the header. flex:1 1 0 on
+   each tab guarantees the 7 sections share the row equally instead of
+   clustering at the start. */
+.application-tabs { display:flex; align-items:stretch; gap:4px; padding:5px; width:100%; border:1px solid var(--color-border); border-radius:12px; background:color-mix(in srgb,var(--color-bg-primary) 60%,transparent); }
+.application-tab { display:flex; align-items:center; justify-content:center; gap:8px; flex:1 1 0; min-width:0; min-height:36px; padding:0 16px; border-radius:8px; color:var(--color-text-muted); font-size: var(--text-sm); font-weight:500; transition:background .15s,color .15s; white-space:nowrap; }
+.application-tab > span { overflow:hidden; text-overflow:ellipsis; }
+.application-tab:hover { color:var(--color-text-primary); background:var(--color-bg-hover); }
+.application-tab.is-active { color:var(--color-text-primary); background:var(--color-bg-secondary); box-shadow:inset 0 0 0 1px var(--color-border-light),0 1px 2px rgba(0,0,0,.18); }
+/* Distinct solid background color per active tab — each section gets
+   its own tint so the eye knows which page is open at a glance. The
+   text color is forced to white so all backgrounds (including dark
+   ones) keep readable contrast. */
+.tab-strip__tab--section[data-section="projects"].is-active      { background:#0e7490; color:#fff; }
+.tab-strip__tab--section[data-section="director"].is-active      { background:#7c3aed; color:#fff; }
+.tab-strip__tab--section[data-section="editor"].is-active       { background:#be185d; color:#fff; }
+.tab-strip__tab--section[data-section="medias"].is-active       { background:#15803d; color:#fff; }
+.tab-strip__tab--section[data-section="queue"].is-active        { background:#1d4ed8; color:#fff; }
+.tab-strip__tab--section[data-section="configurations"].is-active { background:#475569; color:#fff; }
+.application-tab.is-locked { color:var(--color-text-muted); opacity:.55; cursor:not-allowed; }
+.application-tab.is-locked:hover { background:transparent; color:var(--color-text-muted); }
+.application-tab-lock { margin-left:2px; opacity:.7; }
+.application-tab-count { display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 5px; margin-left:6px; border-radius:9px; background:var(--color-accent-blue); color:#fff; font-size: var(--text-2xs); font-weight:600; line-height:1; }
+.application-shell button:focus-visible { outline:2px solid var(--color-accent-blue); outline-offset:2px; }
+/* The role=tabpanel wrapper holds tabIndex=0 so it's a valid focus
+ * stop for keyboard users. The previous rule drew an orange ring
+ * around the whole panel on every click (because :focus-visible
+ * triggered when a child element was focused and the parent
+ * carried tabindex). The panel-level ring is redundant — focusable
+ * children (buttons, inputs, selects) already show their own ring
+ * via the rule above. Removing it eliminates the visual
+ * "orange rectangle around the tab" artefact without hurting
+ * keyboard accessibility. */
+.application-shell [role=tabpanel]:focus,
+.application-shell [role=tabpanel]:focus-visible { outline: none; }
+.application-content { flex:1; min-height:0; min-width:0; overflow:hidden; }
+.section-scroll { height:100%; overflow-y:auto; }
+/* Edge-to-edge layout: the page stretches to the full width of the
+   viewport instead of being capped at 1248px. The grid below still
+   keeps a comfortable gap between cards. `display:flex; flex-direction:column`
+   lets the .shell-empty block absorb the remaining vertical space below
+   the toolbar so its content can be centered without leaving the icon
+   pinned to the top of the page. */
+.section-container { width:100%; padding:16px 16px 48px; display:flex; flex-direction:column; min-height:100%; box-sizing:border-box; }
+.section-container--wide { padding: 8px 16px 16px; min-height: auto; }
+.section-heading { display:flex; align-items:center; justify-content:space-between; gap:24px; margin-bottom:32px; }
+.section-heading h1 { font-size: var(--text-4xl); line-height:1.25; font-weight:600; letter-spacing:-.035em; }
+.section-heading p:not(.section-eyebrow) { margin-top:10px; font-size: var(--text-base); line-height:1.7; color:var(--color-text-muted); }
+.section-eyebrow { text-transform:uppercase; letter-spacing:.14em; font-size: var(--text-2xs); font-weight:600; color:var(--color-text-muted); margin-bottom:10px; }
+.shell-primary-button,.shell-secondary-button { display:inline-flex; align-items:center; justify-content:center; gap:8px; min-height:38px; padding:9px 14px; border-radius:8px; font-size: var(--text-sm); font-weight:500; white-space:nowrap; }
+.shell-primary-button { background:var(--color-accent-blue); color:white; }
+.shell-primary-button:hover { filter:brightness(1.1); }
+.shell-secondary-button { border:1px solid var(--color-border); color:var(--color-text-secondary); }
+.shell-primary-button:disabled,.shell-secondary-button:disabled { opacity:.5; cursor:wait; }
+/* Shared modal chrome for <AppDialog> (feature A08). The dialog element
+   itself is transparent full-window plumbing; the panel carries the
+   card look so the backdrop dims uniformly with the legacy dialogs. */
+.shared-app-dialog { border:none; background:transparent; padding:0; max-width:100vw; max-height:100vh; width:100%; height:100%; margin:0; color:var(--color-text-primary); }
+.shared-app-dialog::backdrop { background:rgba(0,0,0,.6); }
+.shared-app-dialog:focus { outline:none; }
+.shared-app-dialog-panel { display:block; width:100%; max-width:560px; max-height:92vh; overflow-y:auto; margin:auto; padding:20px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-bg-secondary); box-shadow:0 25px 50px -12px rgba(0,0,0,.5); }
+@media (min-width:640px) { .shared-app-dialog-panel { margin:8vh auto; } }
+.shell-icon-button { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex-shrink:0; border-radius:7px; color:var(--color-text-muted); }
+.shell-icon-button:hover { background:var(--color-bg-hover); color:var(--color-text-primary); }
+.projects-toolbar { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; align-items:center; margin-bottom:24px; min-height:46px; width:100%; }
+/* Button + search share the first two card columns so the search's
+   right edge lands exactly on the second card's right edge. The count
+   auto-places into column 3, immediately right of the search. */
+.projects-toolbar-searchzone { grid-column:1 / span 2; display:flex; align-items:center; gap:16px; min-width:0; }
+.projects-toolbar-searchzone .shell-search { flex:1 1 auto; max-width:none; min-width:0; }
+.projects-toolbar-count { font-size:var(--text-xs); color:var(--color-text-muted); white-space:nowrap; }
+/* Search field grows with the toolbar so the row fills the row instead
+   of leaving a fixed 320px box on the left. flex:1 makes it absorb any
+   extra horizontal space; min-width:0 lets it shrink below its
+   intrinsic content size without overflowing. */
+.shell-search { display:flex; align-items:center; gap:10px; flex:1 1 320px; max-width:560px; min-width:0; border:1px solid var(--color-border); border-radius:8px; padding:9px 12px; color:var(--color-text-muted); background:var(--color-bg-secondary); }
+.shell-search input { min-width:0; width:100%; outline:none; font-size: var(--text-sm); color:var(--color-text-primary); }
+.projects-grid { display:grid; grid-template-columns:repeat(5,minmax(0,1fr)); gap:16px; }
+.project-card { min-width:0; padding:18px; border:1px solid var(--color-border); border-radius:14px; background:var(--color-bg-secondary); cursor:pointer; }
+.project-card:hover:not(:has(.project-card-actions:hover)) { border-color:color-mix(in srgb,var(--color-accent-blue) 25%,var(--color-border)); }
+.project-card.is-current { border-color:color-mix(in srgb,var(--color-accent-blue) 40%,var(--color-border)); }
+.project-card.is-pinned { border-color:color-mix(in srgb,var(--color-accent-blue) 45%,var(--color-border)); box-shadow:inset 3px 0 0 var(--color-accent-blue); }
+/* Identity banner: cover image when uploaded, otherwise a
+   skill-tinted placeholder so every project has a recognizable face
+   and all cards keep the same height. The skill chip + pin/active
+   badges overlay the banner corners. */
+.project-skill-music { --skill-color:var(--color-accent-blue); }
+.project-skill-film { --skill-color:#a78bfa; }
+.project-banner { position:relative; height:156px; border-radius:10px; overflow:hidden; border:1px solid var(--color-border); margin-bottom:10px; background:var(--color-bg-tertiary); }
+.project-banner img { display:block; width:100%; height:100%; object-fit:contain; }
+.project-placeholder { display:flex; align-items:center; justify-content:center; width:100%; height:100%; background:linear-gradient(135deg,color-mix(in srgb,var(--skill-color) 24%,transparent),transparent 70%); color:color-mix(in srgb,var(--skill-color) 60%,transparent); }
+/* Project name overlaid where the skill chip used to be. Ellipsized
+   with a max-width so it never collides with the pin/active badges. */
+.project-name-chip { position:absolute; top:8px; left:8px; display:block; max-width:calc(100% - 96px); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); font-weight:600; padding:4px 10px; border-radius:999px; background:rgba(0,0,0,.55); color:#fff; }
+.project-banner-badges { position:absolute; top:8px; right:8px; display:flex; align-items:center; gap:6px; }
+.project-pin-badge { display:flex; padding:4px; border-radius:999px; background:rgba(0,0,0,.55); color:var(--color-accent-blue); }
+.project-current { display:flex; gap:4px; align-items:center; font-size: var(--text-2xs); color:var(--color-accent-blue); padding:4px 7px; border-radius:5px; background:color-mix(in srgb,var(--color-accent-blue) 10%,transparent); }
+/* Single consolidated meta line (skill lives in the banner chip, so the
+   summary starts at the format). The raw path moved to the tooltip. */
+.project-card-meta { font-size: var(--text-2xs); color:var(--color-text-secondary); line-height:1.6; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.project-card-actions { display:flex; align-items:center; gap:2px; margin-top:12px; padding-top:12px; border-top:1px solid var(--color-border); }
+.project-card-actions .project-danger { color:#f87171; }
+.project-card-actions .project-danger:hover { color:#fca5a5; background:rgba(248,113,113,.08); }
+/* Inline delete confirm: small popover anchored above the card's
+   trash button (replaces the old central modal). */
+.project-delete-pop { position:absolute; top:calc(100% + 8px); right:0; display:flex; align-items:center; gap:8px; padding:8px 10px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-secondary); box-shadow:0 12px 32px #000a; white-space:nowrap; z-index:5; }
+.project-delete-pop-text { font-size:var(--text-xs); color:var(--color-text-primary); }
+.project-delete-confirm { padding:4px 10px; border-radius:7px; background:#dc2626; color:#fff; font-size:var(--text-xs); }
+.project-delete-confirm:hover { background:#b91c1c; }
+.project-delete-confirm:disabled { opacity:.5; cursor:not-allowed; }
+.project-delete-cancel { display:flex; padding:4px; border-radius:6px; color:var(--color-text-muted); }
+.project-delete-cancel:hover { background:var(--color-bg-hover); color:var(--color-text-primary); }
+/* Icon-only Open Director button: keeps the accent highlight of the
+   old text button so the primary action still stands out in the row. */
+.project-open-icon { display:inline-flex; align-items:center; justify-content:center; width:32px; height:32px; flex-shrink:0; border-radius:7px; background:color-mix(in srgb,var(--color-accent-blue) 14%,transparent); color:var(--color-accent-blue); }
+.project-open-icon:hover { background:color-mix(in srgb,var(--color-accent-blue) 24%,transparent); }
+.project-open-icon:disabled { opacity:.5; cursor:not-allowed; }
+/* Empty-state block. Lives inside .section-container (a flex column)
+   so flex:1 makes it expand to fill the space below the toolbar, and
+   justify-content:center pulls the icon+heading+description into the
+   visual center of the viewport. `margin:auto` is a fallback for any
+   caller that hasn't upgraded to the flex-column container yet. */
+.shell-empty { display:flex; flex-direction:column; align-items:center; justify-content:center; gap:14px; padding:72px 16px; margin:auto 0; color:var(--color-text-muted); text-align:center; font-size: var(--text-base); }
+.shell-empty h2 { font-size: var(--text-2xl); color:var(--color-text-secondary); }
+.queue-page-heading { align-items:center; justify-content:flex-end; margin-bottom:16px; }
+.queue-page-actions { display:flex; align-items:center; gap:8px; flex-shrink:0; }
+/* Reorder arrows share a group; the destructive action sits apart. */
+.queue-item-reorder { display:inline-flex; align-items:center; gap:2px; margin-right:6px; padding-right:6px; border-right:1px solid var(--color-border); }
+.queue-section { margin-bottom:24px; }
+.queue-section-header { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:10px 4px 8px; font-size: var(--text-xs); font-weight:600; color:var(--color-text-secondary); text-transform:uppercase; letter-spacing:.08em; }
+.queue-section-header > span:first-child { color:var(--color-text-secondary); }
+.queue-section-title-group { display:flex; align-items:center; gap:10px; }
+.queue-section-meta { font-size: var(--text-2xs); color:var(--color-text-muted); font-weight:500; text-transform:none; letter-spacing:0; }
+.queue-section-action { display:inline-flex; align-items:center; gap:5px; padding:5px 10px; border-radius:6px; font-size: var(--text-2xs); font-weight:600; border:1px solid var(--color-border); background:var(--color-bg-secondary); color:var(--color-text-secondary); }
+.queue-section-action:hover { background:var(--color-bg-hover); }
+.queue-section-action.is-success { color:var(--color-indicator-success); border-color:rgba(34,197,94,.3); background:rgba(34,197,94,.08); }
+.queue-section-action.is-warning { color:var(--color-chip-orange); border-color:rgba(251,146,60,.3); background:rgba(251,146,60,.08); }
+.queue-section-action:disabled { opacity:.4; cursor:not-allowed; }
+.queue-list { display:flex; flex-direction:column; gap:8px; }
+.queue-card { padding:12px 14px; border:1px solid var(--color-border); border-radius:10px; background:var(--color-bg-secondary); display:flex; flex-direction:column; gap:8px; }
+.queue-card.is-row { flex-direction:row; align-items:center; gap:10px; padding:10px 12px; }
+.queue-card-row { display:flex; align-items:center; gap:10px; }
+.queue-card.is-row .queue-card-row { display:contents; }
+.queue-card-meta { flex:1; min-width:0; }
+.queue-card-body { flex:1; min-width:0; text-align:left; }
+.queue-card-title { font-size: var(--text-sm); font-weight:500; color:var(--color-text-primary); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.queue-card-subtitle { font-size: var(--text-xs); color:var(--color-text-muted); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; margin-top:2px; }
+.queue-card-subtitle.is-error { color:var(--color-chip-red); }
+.queue-progress { height:4px; border-radius:2px; background:var(--color-bg-active); overflow:hidden; }
+.queue-progress-fill { height:100%; border-radius:2px; transition:width .3s ease-out; }
+.queue-progress-fill.is-indeterminate { width:100%; opacity:.5; animation:queue-pulse 1.5s ease-in-out infinite; }
+@keyframes queue-pulse { 0%,100% { opacity:.3; } 50% { opacity:.7; } }
+/* DirectorStatusBar sub-progress bar — used when the backend hasn't
+ * reported a precise percentage yet (LLM streaming, structure
+ * segmentation, audio upload). A 33%-wide bar slides left↔right so
+ * the user sees *something* moving without a number to trust. */
+@keyframes indeterminate { 0% { transform: translateX(-100%); } 100% { transform: translateX(333%); } }
+/* DirectorActivityBar indeterminate slide — a gradient stripe that
+ * travels left→right inside the progress track while the Director is
+ * in an LLM streaming phase (no step count yet reported by backend).
+ * Faster (1.2s) than the indeterminate bar above because the activity
+ * bar is smaller and the longer cycle looked sluggish. */
+@keyframes director-bar-slide { 0% { background-position: 200% 0; } 100% { background-position: -200% 0; } }
+.director-bar-indeterminate {
+  width: 100%;
+  height: 100%;
+  border-radius: 9999px;
+  background: linear-gradient(90deg, rgba(168, 85, 247, 0.25) 0%, rgba(168, 85, 247, 0.95) 50%, rgba(168, 85, 247, 0.25) 100%);
+  background-size: 200% 100%;
+  animation: director-bar-slide 1.4s ease-in-out infinite;
+}
+.shell-segmented { display:flex; gap:3px; padding:3px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-bg-primary); }
+.shell-segmented button { display:flex; align-items:center; gap:6px; border-radius:5px; padding:6px 12px; font-size: var(--text-xs); color:var(--color-text-muted); }
+.shell-segmented button[aria-pressed=true] { background:var(--color-bg-active); color:var(--color-text-primary); }
+.director-layout { display:flex; flex:1; min-height:0; gap:12px; padding:12px 16px; overflow:hidden; }
+.director-stage-pane { flex:1; min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; }
+/* Three columns inside the Director Stage: chat | plan | setup. The
+ * previous 2.4:3:2 ratio let the central plan column breathe more than
+ * the chat/options columns, but the user asked for equal widths so the
+ * three panels share the row evenly. `minmax(0,1fr)` plus the
+ * min-width:0 on each child let long prompt text wrap inside instead
+ * of forcing the column to grow.
+ *
+ * `grid-template-rows: minmax(0, 1fr)` stretches the row to fill the
+ * grid's full vertical height; without it, the row auto-sizes to the
+ * tallest column's content (≈280px when only the upload card + composer
+ * are mounted), which used to leave a visibly empty stripe at the
+ * bottom of the stage and below the progress pills once a pipeline was
+ * running — the rows stopped at content height while the parent
+ * application-shell kept growing to fill the viewport. `minmax(0, 1fr)`
+ * lets a narrow-viewport `max-height: 360px` override still shrink the
+ * chat column below the row height (it's an opt-in min-content), but
+ * at desktop widths every column now stretches to the bottom edge of
+ * the stage. */
+/* Medias tab — gallery (2/3) + inspector (1/3). 2fr/1fr grid keeps the
+   inspector column readable on ultra-wide displays (it doesn't sprawl
+   past ~520px) while still dedicating the bulk of the surface to the
+   asset grid. Below ~1100px the inspector collapses under the gallery
+   so neither column gets unusable width on a laptop split-screen. */
+.media-gallery-layout { display:grid; grid-template-columns: minmax(0, 2fr) minmax(360px, 1fr); gap:0; min-height:0; }
+.media-gallery-column { display:flex; flex-direction:column; min-height:0; overflow:hidden; }
+.media-inspector-column { display:flex; flex-direction:column; min-height:0; }
+/* Nothing to inspect yet (no assets, no batch selection): drop the
+   inspector track entirely instead of reserving ~360px for an empty
+   placeholder, so the gallery uses the full results width. */
+.media-gallery-layout--no-inspector { grid-template-columns: minmax(0, 1fr); }
+.media-gallery-layout--no-inspector .media-inspector-column { display:none; }
+@media (max-width: 1100px) {
+  .media-gallery-layout { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .media-inspector-column { border-left: 0 !important; border-top: 1px solid var(--color-border); max-height: 60vh; }
+  .media-gallery-layout--no-inspector { grid-template-columns: minmax(0, 1fr); grid-auto-rows: minmax(0, 1fr); }
+  .media-gallery-layout--no-inspector .media-inspector-column { display:none; }
+}
+
+.director-stage-columns { display:grid; grid-template-columns: repeat(3, minmax(0, 1fr)); grid-template-rows: minmax(0, 1fr); flex:1; min-height:0; gap:12px; overflow:hidden; align-items: stretch; }
+/* Director columns share a uniform inner padding so cards (Upload,
+   Generate, CLIP STRUCTURE, Generation Options) line up at the same
+   inset from their parent card border. 20px was picked over 16px so
+   the cards visually breathe inside their containers without the
+   contents appearing to graze the rounded border. The composer
+   (chat input) sits inside the same padding so its left edge aligns
+   with the cards above it. */
+/* The three column containers keep 20px padding on the left / right /
+   top so the cards stack with consistent insets, but `padding-bottom`
+   is 0 so the rodapé pinned at the bottom via `mt-auto` lands flush
+   against the column's bottom border. The rodapé itself uses its own
+   internal vertical padding so the row's breathing room is preserved
+   without leaving a visible empty stripe between the rodapé and the
+   card edge. */
+.director-stage-chat { min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--color-border); border-radius:12px; background:var(--color-bg-secondary); padding:12px 12px 0; gap:12px; }
+/* The chat column was scoped to user inputs only, but the SystemBubble/
+   UserBubble helpers still ship with a left border that doubles as a
+   visual timeline rail and an indent (pl-3). Inside the DirectorStage
+   chat column that rail creates a thin vertical stripe and indents
+   all upper elements (tabs, reference upload, character cards) by 12px
+   relative to the scene description textarea below. Strip both the border
+   and the left padding locally so all elements align flush to the extreme
+   left of the scene description textarea. */
+.director-stage-chat .border-l-2 { border-left-width: 0 !important; padding-left: 0 !important; }
+.director-stage-plan { min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; border:1px solid var(--color-border); border-radius:12px; background:var(--color-bg-secondary); padding:12px 12px 0; gap:12px; }
+.director-stage-options { min-width:0; min-height:0; display:flex; flex-direction:column; overflow:hidden; padding:12px 12px 0; border:1px solid var(--color-border); border-radius:12px; background:var(--color-bg-secondary); gap:12px; }
+/* Responsive: the 3-column stage only fits on wide viewports. Between
+   801px and 1100px the chat takes the full first row (its message list
+   scrolls internally) and Plan/Options share the second row. At or below
+   800px every column stacks full-width and the stage itself scrolls. */
+@media(max-width:1100px) {
+  .director-stage-columns { grid-template-columns: repeat(2, minmax(0,1fr)); overflow-y:auto; }
+  .director-stage-chat { grid-column: 1 / -1; max-height: 360px; }
+}
+@media(max-width:800px) {
+  .director-stage-columns { grid-template-columns: minmax(0,1fr); }
+  .director-stage-chat, .director-stage-plan, .director-stage-options { grid-column: 1 / -1; min-height: 280px; }
+}
+.shell-icon-button.is-active { background:var(--color-bg-active); color:var(--color-accent-blue); }
+
+/* Option B: Studio Workspace Layout */
+.configurations-workspace {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  width: 100%;
+}
+
+.configurations-top-header {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.configurations-telemetry-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 8px 14px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.configurations-telemetry-stats {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+
+.configurations-telemetry-item {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: var(--text-2xs);
+  color: var(--color-text-secondary);
+}
+
+.configurations-telemetry-item strong {
+  color: var(--color-text-primary);
+  font-weight: 600;
+}
+
+.configurations-top-nav {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  padding: 3px;
+  border-radius: 8px;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  overflow-x: auto;
+}
+
+.configurations-top-nav-tab {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 6px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--color-text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.15s ease;
+}
+
+.configurations-top-nav-tab:hover {
+  background: var(--color-bg-hover);
+  color: var(--color-text-primary);
+}
+
+.configurations-top-nav-tab.is-active {
+  background: var(--color-bg-tertiary);
+  border-color: var(--color-border);
+  color: var(--color-text-primary);
+  font-weight: 600;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+}
+
+.configurations-top-nav-tab[data-section="appearance"].is-active    { border-color:#0891b2; color:#38bdf8; }
+.configurations-top-nav-tab[data-section="performance"].is-active   { border-color:#c2410c; color:#fb923c; }
+.configurations-top-nav-tab[data-section="storage"].is-active       { border-color:#0d9488; color:#2dd4bf; }
+.configurations-top-nav-tab[data-section="notifications"].is-active { border-color:#d97706; color:#fbbf24; }
+
+/* 3-column balanced grid for Performance & AI Engine (Zero-scroll) */
+.settings-trio-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 12px;
+  align-items: start;
+}
+
+@media (max-width: 1024px) {
+  .settings-trio-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+.configurations-content { min-width:0; }
+
+.settings-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-panel-header {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding-bottom: 4px;
+  margin-bottom: -12px; /* compensa parte do gap do .settings-panel */
+}
+.settings-panel-header h2 {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: var(--text-lg);
+  font-weight: 600;
+  color: var(--color-text-primary);
+  letter-spacing: -0.01em;
+}
+.settings-panel-header p {
+  font-size: var(--text-sm);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  max-width: 64ch;
+}
+.settings-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+.settings-group-header {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding-bottom: 2px;
+}
+.settings-group-header h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: var(--color-text-secondary);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+}
+.settings-group-header p {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+  max-width: 64ch;
+}
+.settings-card {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  border-radius: 14px;
+  border: 1px solid var(--color-border);
+  background: var(--color-bg-tertiary);
+  padding: 16px;
+}
+.settings-card-muted {
+  background: var(--color-bg-secondary);
+}
+.settings-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+}
+.settings-grid > .settings-card { margin: 0; }
+/* Two-column layout for sibling .settings-group elements. Same breakpoint
+   collapse as .settings-grid so 1100px is the universal "side-by-side"
+   cutoff across the Settings drawer. align-items: start keeps each
+   column's height independent — a tall card on one side must not stretch
+   the short card on the other. */
+.settings-columns {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.settings-columns > .settings-group { margin: 0; min-width: 0; }
+/* Equal-height variant. Same grid as `.settings-columns` but with
+ * ``align-items: stretch`` so sibling cards grow to match the
+ * tallest one. Used by the Appearance panel (Mode + Theme) where
+ * the Mode card has a 3-segment segmented control and the Theme
+ * card has a select + swatch + description — without this the
+ * cards end up at their natural heights and the segmented control
+ * leaves a visible gap above the Theme description. The base
+ * ``.settings-columns`` keeps ``align-items: start`` because the
+ * Integrations panel deliberately wants independent card heights
+ * (Providers is tall, Models is short, and stretching them would
+ * create a dead zone above the Models footer). */
+.settings-columns--equal { align-items: stretch; }
+.settings-columns--equal > .settings-group > .settings-card { display: flex; }
+/* Stretch direct-child cards inside .settings-columns so the
+ * shortest card grows to match its sibling. Without this the
+ * Appearance mode/auto-launch row keeps its natural shape (which
+ * is fine when both cards are short and balanced), but when one
+ * card is tall (e.g. Integrations → Providers) the shorter
+ * Models card next to it stays short and its footer (Linked
+ * Model Folders) sits well above the Providers bottom — visually
+ * misaligned. ``flex: 1`` on the direct .settings-card child
+ * lets it consume the leftover height inside its .settings-group
+ * column while keeping the card's own internal padding and gap
+ * intact. Cards without a flex child (i.e. free-form content)
+ * are unaffected because they're rendered inside the .settings-group
+ * flex column as ordinary content, not as direct .settings-card
+ * children. */
+.settings-columns > .settings-group > .settings-card { flex: 1; }
+/* Stretch variant: opt-in helper for the rare case where one
+ * column needs to grow to match the height of its sibling even
+ * when the parent .settings-columns uses ``align-items: start``.
+ * Without this the .settings-group has no definite parent height
+ * for `flex: 1` on its child .settings-card to consume — the card
+ * stays at its natural content height. `height: 100%` is required
+ * because the grid item (the .settings-group) doesn't stretch
+ * under align-items: start, so `display: flex; height: 100%`
+ * forces the group to take the full grid track height and lets
+ * the inner `flex: 1` card fill it. Used by the Integrations
+ * panel to align the Models footer with the Providers bottom. */
+.settings-group-stretch { display: flex; flex-direction: column; height: 100%; }
+/* Three-column "feature" wrapper for high-attention groups on the
+ * Performance tab (Enabled Models + Hardware & Auto-Tune +
+ * Advanced). The three columns share equal width (1fr each) so the
+ * trio reads as a balanced dashboard instead of fighting for space
+ * in the standard 2-col grid. align-items: stretch makes every
+ * column match the tallest sibling — the trio reads as a balanced
+ * horizontal band with no orphaned whitespace under the shortest
+ * card. .settings-group uses flex/column so its child .settings-card
+ * (or section body) grows to fill the column height. Media queries
+ * below collapse to 2 cols around 1100px and to 1 col on phones. */
+.settings-feature-row {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 24px;
+  align-items: stretch;
+}
+.settings-feature-row > .settings-group {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  /* Allow inner scroll panes (e.g. Enabled Models) without letting
+   * the column itself grow past its grid row. min-height:0 is the
+   * classic flex-overflow gotcha — without it flex children won't
+   * shrink below their content height, defeating the scroll. */
+  min-height: 0;
+  overflow: hidden;
+}
+.settings-feature-row > .settings-group > .settings-card { flex: 1; min-height: 0; }
+/* Two-column "feature" wrapper used by Integrations: LLM
+ * Configuration (heavy control surface) on the left, a vertical
+ * stack of shorter cards (NSFW + API Keys) on the right. Equal
+ * 1fr columns so the layout reads as a balanced pair.
+ * align-items: start (not stretch) — without it, the LLM card
+ * on the left would stretch to the height of the much taller
+ * right stack, leaving a large empty void below its content. Each
+ * card now keeps its natural height. Degrades to a single column
+ * on narrow screens via the responsive block below. */
+.settings-feature-column {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 24px;
+  align-items: start;
+}
+.settings-feature-column > .settings-group {
+  margin: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+/* Constrained variant of the settings panel — caps the panel to
+ * the viewport so its content can't grow past the available
+ * vertical space. The 180px offset covers the page header (40px),
+ * the tab nav padding (32px+48px), the panel header (~80px) and
+ * the grid/columns gap+border. `min-height: 0` on the inner
+ * columns lets the right card's own overflow:auto kick in when
+ * the merged runtime-tuning content exceeds the viewport — so the
+ * page itself stays scroll-free and only the card scrolls if it
+ * has to. */
+.settings-panel-constrained {
+  display: flex;
+  flex-direction: column;
+  height: calc(100vh - 180px);
+  min-height: 520px;
+}
+.settings-panel-constrained > .settings-feature-row { flex: 1; min-height: 0; }
+/* Two-column horizontal layout used by the Performance panel. Each
+ * child is a self-contained .settings-feature-column; the right one
+ * holds the merged runtime-tuning card and the left one holds the
+ * LLM Configuration. Each column has its own internal scroll so a
+ * very narrow viewport (or large merged card) doesn't push the
+ * other column out of view. The container itself never grows past
+ * the viewport cap (.settings-panel-constrained handles that), so
+ * no vertical scroll bar appears at the page level — only inside
+ * the card itself if the inner content ever exceeds the available
+ * height. */
+/* Two-column horizontal layout used by the Performance panel. Each
+ * child is a self-contained .settings-feature-column; the right one
+ * holds the merged runtime-tuning card and the left one holds the
+ * LLM Configuration. ``align-items: stretch`` is the grid default
+ * but we set it explicitly so both columns always span the full
+ * vertical track — without this, a short card (LLM) would only be
+ * as tall as its content and the user would see a dead zone below
+ * it where the right-hand card keeps going. The nested
+ * ``height: 100%`` on the .settings-feature-column forces each
+ * column to consume the grid track's full height; without it the
+ * flex children inside the column don't know the available height
+ * to fill (the grid item itself shrinks to content under the
+ * default align-items value when the column's display:flex
+ * children aren't told to fill the parent). The 16px inner gap on
+ * the card mirrors the standard .settings-card padding so the row
+ * spacing between labels and controls stays predictable across the
+ * whole settings drawer. The card's own ``overflow: auto`` keeps
+ * the page-level .section-scroll idle — when the merged content
+ * is taller than the viewport cap, only the card scrolls. */
+.settings-panel-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+  flex: 1;
+  min-height: 0;
+  align-items: stretch;
+}
+.settings-panel-columns > .settings-feature-column {
+  min-height: 0;
+  min-width: 0;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+}
+.settings-panel-columns > .settings-feature-column > .settings-group {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+.settings-panel-columns > .settings-feature-column > .settings-group > .settings-card {
+  flex: 1;
+  min-height: 0;
+  width: 100%;
+  overflow: auto;
+  gap: 16px;
+}
+/* Two-row vertical stack used by the Performance panel. Each child
+ * (a .settings-feature-column + .settings-feature-row pair) is laid
+ * out top-to-bottom with a 24px gap. The BOTTOM row is the one that
+ * scrolls (it's the trio with the dynamic Linked Folders list);
+ * the TOP row stays pinned because the runtime knobs there
+ * (LLM Configuration + FlashVSR) are short. flex: 1 on the bottom
+ * row + min-height: 0 lets it absorb leftover vertical space
+ * without pushing past the viewport cap. Kept for other tabs that
+ * still want a vertical stack. */
+.settings-panel-rows {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+  flex: 1;
+  min-height: 0;
+}
+.settings-panel-rows > .settings-feature-row { flex: 1; min-height: 0; }
+.settings-row {
+  display: grid;
+  grid-template-columns: minmax(160px, 220px) minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+.settings-row-label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: var(--text-sm);
+  font-weight: 500;
+  color: var(--color-text-primary);
+  padding-top: 8px;
+}
+.settings-row-label > svg { color: var(--color-text-muted); flex-shrink: 0; }
+.settings-row-control {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  min-width: 0;
+}
+.settings-row-actions {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.settings-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 12px;
+  font-size: var(--text-xs);
+  font-weight: 500;
+  border-radius: 8px;
+  border: 1px solid transparent;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.settings-button:disabled { opacity: 0.4; cursor: not-allowed; }
+.settings-button-primary {
+  background: var(--color-accent-blue);
+  color: white;
+}
+.settings-button-primary:hover:not(:disabled) { background: var(--color-accent-blue-hover, var(--color-accent-blue)); filter: brightness(1.1); }
+.settings-button-ghost {
+  background: transparent;
+  color: var(--color-text-secondary);
+  border-color: var(--color-border);
+}
+.settings-button-ghost:hover:not(:disabled) { color: var(--color-text-primary); border-color: color-mix(in srgb, var(--color-text-secondary) 30%, var(--color-border)); }
+.settings-row-hint {
+  grid-column: 2;
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  line-height: 1.5;
+}
+.settings-text-input {
+  width: 100%;
+  background: var(--color-bg-secondary);
+  border: 1px solid var(--color-border);
+  border-radius: 8px;
+  padding: 8px 12px;
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  transition: border-color .15s;
+}
+.settings-text-input::placeholder { color: var(--color-text-muted); }
+.settings-text-input:focus {
+  outline: none;
+  border-color: var(--color-accent-blue);
+}
+.settings-feedback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: var(--text-2xs);
+  line-height: 1.4;
+}
+.settings-feedback svg { flex-shrink: 0; }
+.settings-feedback.error { color: #f87171; }
+.settings-feedback.success { color: var(--color-text-secondary); }
+.settings-definitions {
+  display: grid;
+  grid-template-columns: minmax(140px, max-content) minmax(0, 1fr);
+  gap: 8px 16px;
+  align-items: start;
+}
+.settings-definitions dt {
+  font-size: var(--text-2xs);
+  color: var(--color-text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  font-weight: 600;
+  padding-top: 2px;
+}
+.settings-definitions dd {
+  font-size: var(--text-sm);
+  color: var(--color-text-primary);
+  margin: 0;
+}
+.settings-definitions dd code {
+  font-family: var(--font-mono, ui-monospace, "SF Mono", Menlo, monospace);
+  font-size: var(--text-2xs);
+  background: var(--color-bg-secondary);
+  padding: 2px 6px;
+  border-radius: 4px;
+  border: 1px solid var(--color-border);
+  word-break: break-all;
+}
+/* Responsive: 2-col grids collapse to single column under 720px so
+   the Settings drawer stays usable on tablets and small windows. */
+@media (max-width: 1100px) {
+  .settings-grid { grid-template-columns: 1fr; }
+  .settings-columns { grid-template-columns: 1fr; }
+  /* Performance feature-row wrapper: drop one column at the
+   * medium breakpoint so Enabled Models + Hardware/Auto-Tune
+   * stay side by side while Advanced wraps to a new row. */
+  .settings-feature-row { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 720px) {
+  /* Full-width single column on phones. */
+  .settings-feature-row { grid-template-columns: 1fr; }
+  .settings-feature-column { grid-template-columns: 1fr; }
+  .settings-row { grid-template-columns: 1fr; }
+  .settings-row-label { padding-top: 0; }
+  .settings-row-hint { grid-column: 1; }
+}
+
+.global-status-summary { display:grid; grid-template-columns:auto 1fr auto; align-items:center; gap:24px; min-height:46px; padding:0 24px; font-size: var(--text-xs); }
+.status-project { display:flex; align-items:center; gap:8px; min-width:0; flex-shrink:0; }
+.status-gauges { display:flex; align-items:center; justify-content:center; gap:18px; min-width:0; flex:1; }
+/* Right-hand cluster: gauges + model pill sit side-by-side at the
+   extreme-right edge of the status bar. The previous layout centred
+   the gauges in a 1fr column, which left a huge empty band on wide
+   screens; the new layout hugs both elements to the right so the
+   bar reads as a compact corner cluster. */
+.status-right-cluster { display:flex; align-items:center; gap:14px; min-width:0; flex-shrink:0; }
+/* Compact mode: smaller bars, narrower labels and values so the four
+   gauges + model name fit on a single line at the bottom of the
+   workspace without overflowing the column. */
+.status-gauges-compact { gap:10px; flex:0 0 auto; min-width:0; }
+.status-gauges-compact .mini-gauge { gap:5px; }
+.status-gauges-compact .mini-gauge-label { width:auto; min-width:28px; text-align:left; }
+.status-gauges-compact .mini-gauge-bar { min-width:28px; max-width:56px; height:4px; }
+.status-gauges-compact .mini-gauge-value { min-width:auto; min-width:54px; }
+.mini-gauge { display:flex; align-items:center; gap:8px; min-width:0; }
+.mini-gauge-label { font-size: var(--text-2xs); text-transform:uppercase; letter-spacing:.08em; color:var(--color-text-muted); font-weight:600; width:32px; flex-shrink:0; text-align:right; }
+.mini-gauge-bar { flex:1; min-width:48px; max-width:140px; height:6px; border-radius:3px; background:var(--color-bg-tertiary); overflow:hidden; }
+.mini-gauge-fill { height:100%; border-radius:3px; transition:width .5s ease-out; }
+.mini-gauge-value { font-size: var(--text-2xs); color:var(--color-text-secondary); font-variant-numeric:tabular-nums; min-width:80px; flex-shrink:0; }
+.status-model { display:flex; align-items:center; gap:6px; min-width:0; flex-shrink:0; max-width:240px; }
+.status-model-dot { width:7px; height:7px; border-radius:50%; background:var(--color-text-muted); opacity:.4; flex-shrink:0; }
+.status-model-dot.is-loaded { background:var(--color-indicator-success); opacity:1; }
+.status-model-name { font-size: var(--text-2xs); color:var(--color-text-secondary); min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.status-unload { display:inline-flex; align-items:center; justify-content:center; width:18px; height:18px; border-radius:4px; color:var(--color-text-muted); flex-shrink:0; }
+.status-unload:hover { background:var(--color-bg-hover); color:var(--color-text-secondary); }
+.status-unload-confirm { display:flex; align-items:center; gap:4px; font-size: var(--text-2xs); }
+.status-unload-confirm-yes { padding:1px 6px; border-radius:4px; background:rgba(239,68,68,.15); color:var(--color-chip-red); font-size: var(--text-2xs); }
+.status-unload-confirm-yes:hover { background:rgba(239,68,68,.25); }
+.status-unload-confirm-no { padding:1px 6px; border-radius:4px; color:var(--color-text-muted); font-size: var(--text-2xs); }
+.status-unload-confirm-no:hover { background:var(--color-bg-hover); }
+.status-loading { font-size: var(--text-2xs); color:var(--color-text-muted); }
+.status-telemetry { display:flex; flex:1; align-items:center; gap:20px; color:var(--color-text-secondary); min-width:0; min-height:36px; font-size: var(--text-xs); font-variant-numeric:tabular-nums; }
+.status-telemetry > span { display:flex; align-items:center; gap:6px; white-space:nowrap; }
+.status-telemetry .status-model { margin-left:auto; min-width:0; max-width:35%; }
+.hardware-details { position:absolute; bottom:calc(100% + 8px); right:16px; width:min(560px,calc(100vw - 32px)); padding:16px; border:1px solid var(--color-border); border-radius:12px; background:var(--color-bg-secondary); box-shadow:0 12px 40px #0005; }
+@media(max-width:1400px) { .projects-grid { grid-template-columns:repeat(4,minmax(0,1fr)); } .projects-toolbar { grid-template-columns:repeat(4,minmax(0,1fr)); } }
+@media(max-width:1100px) { .application-header { padding-inline:16px; } .application-tab { padding-inline:10px; } .projects-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } .projects-toolbar { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media(max-width:800px) {
+  .projects-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+  .projects-toolbar { grid-template-columns:repeat(2,minmax(0,1fr)); }
+ .application-header { grid-template-columns:1fr auto; min-height:0; padding:12px 16px 0; gap:10px; }
+ .application-navigation { grid-column:1/-1; grid-row:2; justify-self:center; max-width:100%; padding-bottom:10px; }
+ .application-actions { grid-column:2; grid-row:1; }
+ .application-tab { gap:5px; padding-inline:10px; font-size: var(--text-xs); }
+  .section-container { padding:12px 16px; }
+  .configurations-layout { grid-template-columns:1fr; gap:20px; }
+ .configurations-navigation { position:static; flex-direction:row; }
+ .configurations-navigation button { flex:1; justify-content:center; padding:12px 8px; }
+ .configurations-navigation small { display:none; }
+ .status-telemetry { gap:10px; }
+ .status-telemetry .status-model { display:none; }
+ .global-status-summary { padding:0 12px; gap:14px; }
+}
+@media(max-width:480px) {
+  .application-header { padding:10px 10px 0; }
+ .application-navigation { width:100%; }
+ /* Fill the full width with evenly-sized tabs instead of centering a
+    fixed-width strip. The base rule already sets flex:1 1 0 on each
+    .application-tab and width:100% on .application-tabs, so removing
+    justify-content:center is enough — the items will stretch to fill
+    the row. Keep gap:1px so adjacent labels don't crowd on narrow
+    screens. */
+ .application-tabs { gap:1px; }
+ .application-tab { flex-direction:column; gap:5px; min-height:48px; padding:6px 9px; font-size: var(--text-2xs); }
+  .section-container { padding:12px 10px; }
+  .section-heading { align-items:flex-start; flex-direction:column; gap:16px; margin-bottom:24px; }
+ .section-heading h1 { font-size: var(--text-3xl); }
+  .projects-grid { grid-template-columns:1fr; }
+  .projects-toolbar { grid-template-columns:1fr; }
+  .project-card { padding:20px; }
+.configurations-content { padding:16px; }
+  .status-project button span { max-width:72px; }
+  .status-telemetry { gap:8px; justify-content:flex-end; font-size: var(--text-2xs); }
+  .status-telemetry > span { gap:3px; }
+  .global-status-summary { grid-template-columns:auto 1fr auto; gap:10px; padding-inline:12px; }
+  .status-gauges { gap:10px; }
+  .status-right-cluster { gap:10px; }
+  .status-gauges-compact .mini-gauge-bar { min-width:20px; max-width:36px; }
+  .status-gauges-compact .mini-gauge-value { min-width:42px; }
+  .mini-gauge-label { display:none; }
+  .mini-gauge-bar { min-width:36px; max-width:80px; }
+  .mini-gauge-value { min-width:auto; }
+}
+
+/* ─── Skeleton primitives ──────────────────────────────────────────────
+ * Soft shimmer that runs while data is loading. Designed to fit any
+ * colour palette by using a transparent gradient over the parent
+ * background.
+ */
+@keyframes skeleton-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.skeleton-root {
+  position: relative;
+  display: inline-block;
+  background: rgba(255, 255, 255, 0.04);
+  overflow: hidden;
+}
+.skeleton-shimmer {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    90deg,
+    transparent,
+    rgba(255, 255, 255, 0.08),
+    transparent
+  );
+  background-size: 200% 100%;
+  animation: skeleton-shimmer 1.6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+.skeleton-grid {
+  display: grid;
+  gap: 12px;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+}
+.skeleton-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 12px;
+  border: 1px solid var(--color-border);
+  border-radius: 10px;
+  background: var(--color-bg-secondary);
+}
+.skeleton-card-cover {
+  flex-shrink: 0;
+}
+.skeleton-card-body {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  flex: 1;
+  min-width: 0;
+}
+
+/* ─── Density tokens (A21) ───────────────────────────────────────────── */
+:root {
+  --font-task: 14px;
+  --font-task-meta: 12px;
+  --font-list: 12px;
+  --font-list-meta: 11px;
+}
+[data-density="compact"] {
+  --font-task: 13px;
+  --font-task-meta: 11px;
+  --font-list: 12px;
+  --font-list-meta: 11px;
+}
+[data-density="comfortable"] {
+  --font-task: 15px;
+  --font-task-meta: 13px;
+  --font-list: 13px;
+  --font-list-meta: 12px;
+}
+
+/* ─── Tap targets (A22) ──────────────────────────────────────────────── */
+.touch-target {
+  min-height: 44px;
+  min-width: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.icon-button { padding: 10px; }
+@media (pointer: coarse) {
+  button, a, [role="button"], input, select, textarea {
+    min-height: 44px;
+  }
+}
+
+/* ─── Focus visible + reduced motion (A23) ───────────────────────────── */
+:focus-visible {
+  outline: 2px solid var(--color-accent-blue);
+  outline-offset: 2px;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}

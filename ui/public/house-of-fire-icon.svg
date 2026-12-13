@@ -1,0 +1,47 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="House of Fire Studio">
+  <title>House of Fire Studio</title>
+  <defs>
+    <linearGradient id="hof-bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#1b1116"/>
+      <stop offset="55%" stop-color="#0d090c"/>
+      <stop offset="100%" stop-color="#050406"/>
+    </linearGradient>
+    <linearGradient id="hof-gold" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0%" stop-color="#ffe082"/>
+      <stop offset="50%" stop-color="#f5b82e"/>
+      <stop offset="100%" stop-color="#c97a10"/>
+    </linearGradient>
+    <linearGradient id="hof-flame-outer" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#dc2626"/>
+      <stop offset="55%" stop-color="#ff4d1a"/>
+      <stop offset="100%" stop-color="#ff9900"/>
+    </linearGradient>
+    <linearGradient id="hof-flame-inner" x1="0.5" y1="1" x2="0.5" y2="0">
+      <stop offset="0%" stop-color="#ff6b1a"/>
+      <stop offset="50%" stop-color="#ffb703"/>
+      <stop offset="100%" stop-color="#fff1a8"/>
+    </linearGradient>
+    <filter id="hof-glow" x="-25%" y="-25%" width="150%" height="150%">
+      <feGaussianBlur stdDeviation="1.8" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+  <!-- Studio obsidian tile with 24K gold frame -->
+  <rect width="64" height="64" rx="14" fill="url(#hof-bg)"/>
+  <rect x="1.5" y="1.5" width="61" height="61" rx="12.5" fill="none" stroke="url(#hof-gold)" stroke-width="1.8" opacity="0.85"/>
+  <!-- Hip-hop vinyl record grooves -->
+  <circle cx="32" cy="34" r="22" fill="#120d13" stroke="#3b261d" stroke-width="1.2"/>
+  <circle cx="32" cy="34" r="18" fill="none" stroke="#f5b82e" stroke-width="0.65" opacity="0.26"/>
+  <circle cx="32" cy="34" r="14" fill="none" stroke="#ff5a1f" stroke-width="0.65" opacity="0.28"/>
+  <!-- Blazing House of Fire crown flame -->
+  <g filter="url(#hof-glow)">
+    <path d="M32 9 C36.5 16.5 44.5 21.5 45.5 31.5 C46.4 40.2 40.4 48.2 32 49.5 C23.6 48.2 17.6 40.2 18.5 31.5 C19.3 24.4 23.8 20.6 25.4 16.4 C26.6 19.6 28.4 21.3 29.3 21.6 C28.2 16.8 29.8 12.2 32 9 Z" fill="url(#hof-flame-outer)"/>
+    <path d="M32.4 20.5 C35.5 25.5 39.8 29.2 39.6 35.4 C39.4 41.2 36.1 45.7 32 46.7 C27.9 45.7 24.6 41.2 24.4 35.4 C24.3 31.2 26.8 28.3 28.6 25.4 C29.3 27.6 30.2 28.6 31.1 28.8 C30.6 25.7 31.2 22.8 32.4 20.5 Z" fill="url(#hof-flame-inner)"/>
+  </g>
+  <!-- Center studio play mark / vinyl spindle -->
+  <circle cx="32" cy="37.5" r="5.6" fill="#0d090c" stroke="url(#hof-gold)" stroke-width="1.2"/>
+  <path d="M30.5 34.8 L35.2 37.5 L30.5 40.2 Z" fill="url(#hof-gold)"/>
+</svg>

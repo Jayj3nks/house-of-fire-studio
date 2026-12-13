@@ -1,0 +1,20 @@
+{
+    "model": {
+        "name": "LTX-2.3 Distilled 1.1 22B",
+        "architecture": "ltx2_22B",
+        "description": "LTX-2.3 distilled v1.1 checkpoint (22B) with the updated 1.1 transformer. Better audio and visuals. Reuses the existing 2.3 VAE, audio VAE, vocoder, text projection, embeddings connector, and upscalers.",
+        "URLs": [
+            "https://huggingface.co/DeepBeepMeep/LTX-2/resolve/main/ltx-2.3-22b-distilled-1.1_diffusion_model_bf16.safetensors",
+            "https://huggingface.co/DeepBeepMeep/LTX-2/resolve/main/ltx-2.3-22b-distilled-1.1_diffusion_model_quanto_bf16_int8.safetensors"
+        ],
+        "preload_URLs": "ltx2_22B",
+        "ltx2_pipeline": "distilled"
+    },
+    "prompt": "A moody late-night recording studio bathed in warm amber practical lights and subtle crimson rim glow. A hip-hop producer in a dark bomber jacket nods steadily to an 808 groove behind an analog mixing console, fingers tapping MPC drum pads as warm vinyl crackle and deep sub-bass fill the room. The camera performs a smooth slow dolly-in across glowing VU meters and gold-trimmed studio monitors, capturing natural film grain and crisp shallow depth of field.",
+    "num_inference_steps": 8,
+    "stage2_steps": 5,
+    "flow_shift": 5.0,
+    "sliding_window_overlap": 25,
+    "video_length": 241,
+    "resolution": "1280x720"
+}

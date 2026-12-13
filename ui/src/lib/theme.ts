@@ -1,0 +1,257 @@
+/**
+ * Theme management for Maestro.
+ *
+ * Themes are CSS-variable overrides applied via `[data-theme="..."]` on
+ * the <html> element. The actual variable values live in src/index.css.
+ *
+ * The user-facing model is THREE theme families (Golden Hour, Classic,
+ * Onyx), each with a dark and a light variant, plus an appearance mode:
+ *   - mode: 'dark' | 'light' | 'auto' — auto follows the OS scheme
+ *     (prefers-color-scheme) and live-switches when the OS changes.
+ * The effective CSS theme = the chosen family's variant for whichever
+ * scheme the mode resolves to. The light variants (ivory / daylight /
+ * pearl) are internal CSS ids, not user-facing names.
+ *
+ * Persistence: localStorage under "cue-studio-theme-mode" and
+ * "cue-studio-theme-family". Legacy keys are migrated on first load
+ * via legacyKeys.ts so nobody's chosen look changes: the original
+ * single-theme key ("maestro-theme", may hold a light variant id)
+ * and the short-lived per-variant key ("cue-studio-theme-dark") both
+ * seed the family. An inline script in index.html applies the
+ * resolved theme to <html> before React mounts so there's no flash
+ * of the default theme.
+ *
+ * Adding a new family: add `[data-theme]` blocks for both variants in
+ * index.css, add the family to FAMILIES below, and extend the maps in
+ * the index.html pre-mount script.
+ */
+
+export type ThemeId =
+  | 'house-of-fire'
+  | 'gold-vinyl'
+  | 'default'
+  | 'golden-hour'
+  | 'onyx'
+  | 'blender'
+  | 'ivory'
+  | 'daylight'
+  | 'pearl'
+  | 'graphite'
+export type FamilyId = 'house-of-fire' | 'default' | 'golden-hour' | 'onyx' | 'blender'
+export type ThemeMode = 'dark' | 'light' | 'auto'
+
+export interface ThemeVariant {
+  /** The [data-theme] id this variant renders as. */
+  id: ThemeId
+  /** Three-color preview swatch shown in the settings picker. */
+  swatch: { bg: string; surface: string; accent: string }
+}
+
+export interface ThemeFamily {
+  id: FamilyId
+  label: string
+  description: string
+  dark: ThemeVariant
+  light: ThemeVariant
+}
+
+/* FAMILIES ordering doubles as the dropdown order. House of Fire is the
+ * signature hip-hop studio default; the Classic family's id stays
+ * 'default' so existing localStorage preferences never break. */
+export const FAMILIES: ThemeFamily[] = [
+  {
+    id: 'house-of-fire',
+    label: 'House of Fire (Hip-Hop)',
+    description:
+      'Default. Hip-hop studio palette — deep vinyl obsidian, blazing ember-crimson, and 24K studio gold at night; warm gold vinyl paper by day.',
+    dark: { id: 'house-of-fire', swatch: { bg: '#080709', surface: '#18131a', accent: '#ff4d1a' } },
+    light: { id: 'gold-vinyl', swatch: { bg: '#f5efe6', surface: '#fbf8f2', accent: '#c83214' } },
+  },
+  {
+    id: 'golden-hour',
+    label: 'Golden Hour',
+    description:
+      'Warm cinematic palette — near-black surfaces and amber highlights at night; warm paper and burnt orange in daylight.',
+    dark: { id: 'golden-hour', swatch: { bg: '#0a0a0a', surface: '#181818', accent: '#f97316' } },
+    light: { id: 'ivory', swatch: { bg: '#f2ede2', surface: '#f9f6ee', accent: '#c2410c' } },
+  },
+  {
+    id: 'default',
+    label: 'Classic',
+    description:
+      'The original cool palette with blue accents — charcoal at night, cool paper in daylight.',
+    dark: { id: 'default', swatch: { bg: '#0a0a0f', surface: '#1a1a25', accent: '#3b82f6' } },
+    light: { id: 'daylight', swatch: { bg: '#f4f5f7', surface: '#fafbfc', accent: '#2563eb' } },
+  },
+  {
+    id: 'onyx',
+    label: 'Onyx',
+    description:
+      'Minimalist monochrome — pure black at night, white and grey in daylight. No color tint.',
+    dark: { id: 'onyx', swatch: { bg: '#000000', surface: '#1a1a1a', accent: '#aaaaaa' } },
+    light: { id: 'pearl', swatch: { bg: '#f2f2f2', surface: '#f9f9f9', accent: '#525252' } },
+  },
+  {
+    id: 'blender',
+    label: 'Blender',
+    description:
+      'Inspired by Blender 3D — cool charcoal surfaces with signature orange accents. A professional creative-tool look at night; soft neutral grey by day.',
+    dark: { id: 'blender', swatch: { bg: '#1d1d1d', surface: '#2b2b2b', accent: '#ea7600' } },
+    light: { id: 'graphite', swatch: { bg: '#dedede', surface: '#e8e8e8', accent: '#c26800' } },
+  },
+]
+
+/** Any theme id (either variant) -> its family. */
+const FAMILY_OF: Record<ThemeId, FamilyId> = {
+  'house-of-fire': 'house-of-fire',
+  'gold-vinyl': 'house-of-fire',
+  'golden-hour': 'golden-hour',
+  ivory: 'golden-hour',
+  default: 'default',
+  daylight: 'default',
+  onyx: 'onyx',
+  pearl: 'onyx',
+  blender: 'blender',
+  graphite: 'blender',
+}
+
+const LIGHT_IDS: ReadonlySet<string> = new Set(['gold-vinyl', 'ivory', 'daylight', 'pearl', 'graphite'])
+
+export interface ThemePrefs {
+  mode: ThemeMode
+  family: FamilyId
+}
+
+const MODE_KEY = 'cue-studio-theme-mode'
+const FAMILY_KEY = 'cue-studio-theme-family'
+/** Short-lived key from the interim two-picker build; holds a dark id. */
+const INTERIM_DARK_KEY = 'cue-studio-theme-dark'
+/** Pre-rebrand single-theme key; legacy reads still consult it on
+ * first access (see legacyKeys.ts) before writing the new
+ * cue-studio-theme key. The new key is always the source of truth
+ * once migration runs. */
+const LEGACY_KEY = 'cue-studio-theme'
+
+const DEFAULT_PREFS: ThemePrefs = { mode: 'dark', family: 'house-of-fire' }
+
+function isFamily(id: string | null): id is FamilyId {
+  return !!id && FAMILIES.some(f => f.id === id)
+}
+
+export function getStoredPrefs(): ThemePrefs {
+  try {
+    const legacyRaw = localStorage.getItem(LEGACY_KEY)
+    const legacy = legacyRaw && legacyRaw in FAMILY_OF ? (legacyRaw as ThemeId) : null
+
+    const modeRaw = localStorage.getItem(MODE_KEY)
+    const mode: ThemeMode =
+      modeRaw === 'dark' || modeRaw === 'light' || modeRaw === 'auto'
+        ? modeRaw
+        // Migration: a stored light variant means the user chose light.
+        : legacy && LIGHT_IDS.has(legacy) ? 'light' : 'dark'
+
+    const familyRaw = localStorage.getItem(FAMILY_KEY)
+    const interimDark = localStorage.getItem(INTERIM_DARK_KEY)
+    const family: FamilyId = isFamily(familyRaw)
+      ? familyRaw
+      : isFamily(interimDark) ? interimDark
+      : legacy ? FAMILY_OF[legacy]
+      : DEFAULT_PREFS.family
+
+    return { mode, family }
+  } catch {
+    /* localStorage may be blocked (private mode, etc.) */
+    return { ...DEFAULT_PREFS }
+  }
+}
+
+/** Is the OS currently asking for a light scheme? */
+export function osPrefersLight(): boolean {
+  try {
+    return window.matchMedia('(prefers-color-scheme: light)').matches
+  } catch {
+    return false
+  }
+}
+
+/** The variant ('dark' | 'light') the given prefs resolve to right now. */
+export function resolveVariant(prefs: ThemePrefs): 'dark' | 'light' {
+  return prefs.mode === 'light' || (prefs.mode === 'auto' && osPrefersLight())
+    ? 'light'
+    : 'dark'
+}
+
+/** The CSS theme id that should actually render for the given prefs. */
+export function resolveTheme(prefs: ThemePrefs): ThemeId {
+  const fam = FAMILIES.find(f => f.id === prefs.family) ?? FAMILIES[0]
+  return fam[resolveVariant(prefs)].id
+}
+
+/* Last-applied prefs + a lazily-registered OS-scheme listener so that
+ * mode 'auto' live-switches when the OS flips (e.g. scheduled dark
+ * mode at sunset) without a reload. Module-level singleton — the
+ * listener stays for the page lifetime. */
+let _current: ThemePrefs | null = null
+let _listenerInstalled = false
+const _changeSubs = new Set<() => void>()
+
+function installOsListener(): void {
+  if (_listenerInstalled) return
+  _listenerInstalled = true
+  try {
+    const mq = window.matchMedia('(prefers-color-scheme: light)')
+    mq.addEventListener('change', () => {
+      if (_current?.mode === 'auto') {
+        applyResolvedTheme(_current)
+        _changeSubs.forEach(fn => fn())
+      }
+    })
+  } catch {
+    /* matchMedia unavailable — auto degrades to dark */
+  }
+}
+
+/** Subscribe to effective-theme changes caused by the OS (auto mode).
+ * Returns an unsubscribe function. */
+export function onOsThemeChange(fn: () => void): () => void {
+  _changeSubs.add(fn)
+  return () => { _changeSubs.delete(fn) }
+}
+
+function applyResolvedTheme(prefs: ThemePrefs): void {
+  const id = resolveTheme(prefs)
+  const html = document.documentElement
+  if (id === 'default') {
+    html.removeAttribute('data-theme')
+  } else {
+    html.setAttribute('data-theme', id)
+  }
+  // Keep mobile browser chrome (address bar tint) in sync with the
+  // page background. The pre-mount script in index.html does the same
+  // for cold loads.
+  const meta = document.querySelector('meta[name="theme-color"]')
+  const fam = FAMILIES.find(f => f.id === prefs.family) ?? FAMILIES[0]
+  const swatch = fam[resolveVariant(prefs)].swatch
+  if (meta) meta.setAttribute('content', swatch.bg)
+  // Briefly enable transitions so the swap is animated. Remove the
+  // class after the transition finishes so theme tokens elsewhere
+  // (e.g. progress-bar fills, range-slider thumbs) don't pay the
+  // 200ms transition cost on every interaction.
+  html.classList.add('theme-transition')
+  window.setTimeout(() => html.classList.remove('theme-transition'), 250)
+}
+
+export function applyThemePrefs(prefs: ThemePrefs): void {
+  _current = prefs
+  installOsListener()
+  applyResolvedTheme(prefs)
+  try {
+    localStorage.setItem(MODE_KEY, prefs.mode)
+    localStorage.setItem(FAMILY_KEY, prefs.family)
+    // Keep the legacy key pointing at the resolved theme so a
+    // downgrade to an older build still shows something sensible.
+    localStorage.setItem(LEGACY_KEY, resolveTheme(prefs))
+  } catch {
+    /* localStorage blocked — theme still applies for this session */
+  }
+}

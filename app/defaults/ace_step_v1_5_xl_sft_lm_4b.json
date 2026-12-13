@@ -1,0 +1,23 @@
+{
+    "model": {
+        "name": "ACE-Step v1.5 XL SFT LM_4B 4B",
+        "architecture": "ace_step_v1_5_xl",
+        "description": "ACE-Step 1.5 XL SFT with the 4B 5Hz LM: the quality-focused CFG variant of the XL 4B DiT combined with the strongest LM path for maximum quality and lyric matching. Runs true classifier-free guidance at a free step count (30 by default); several times slower than Turbo.",
+        "URLs": "ace_step_v1_5_xl_sft",
+        "text_encoder_URLs": [
+            "https://huggingface.co/DeepBeepMeep/TTS/resolve/main/acestep-5Hz-lm-4B/acestep-5Hz-lm-4B_bf16.safetensors",
+            "https://huggingface.co/DeepBeepMeep/TTS/resolve/main/acestep-5Hz-lm-4B/acestep-5Hz-lm-4B_quanto_bf16_int8.safetensors"
+        ],
+        "ace_step15_transformer_variant": "xl_sft",
+        "text_encoder_folder": "acestep-5Hz-lm-4B"
+    },
+    "prompt": "[Intro]\nYeah, late night in the booth, gold on the reel\nTurn the bass up, let the whole block feel\n[Verse]\nCity lights flicker on the wet concrete\n808 knocking underneath my feet\nSparks in the dark when we step in the fire\nEvery single bar taking this higher\n[Chorus]\nWelcome to the House of Fire, turn the flame up high\nGold vinyl spinning underneath the midnight sky\nFrom the basement speakers to the rooftop glow\nHouse of Fire running every beat we throw",
+    "alt_prompt": "Hard-hitting boom-bap meets modern trap hip-hop, punchy 808 sub-bass, crisp snare, warm dusty vinyl brass samples, confident rhythmic rap vocals, studio mastered.",
+    "audio_prompt_type": "",
+    "audio_scale": 0.5,
+    "duration_seconds": 120,
+    "num_inference_steps": 30,
+    "shift": 1.0,
+    "guidance_scale": 7.0,
+    "scheduler_type": "euler"
+}

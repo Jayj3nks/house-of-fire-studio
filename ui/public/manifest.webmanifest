@@ -1,0 +1,25 @@
+{
+  "id": "/",
+  "name": "House of Fire Studio",
+  "short_name": "House of Fire",
+  "description": "Hip-hop themed local AI studio for video, images, voice, and music",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "background_color": "#080709",
+  "theme_color": "#080709",
+  "icons": [
+    {
+      "src": "/house-of-fire-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    },
+    {
+      "src": "/house-of-fire-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "maskable"
+    }
+  ]
+}
